@@ -444,7 +444,7 @@ export const LinksModal: React.FC<LinksModalProps> = ({
               </div>
 
               <p className="text-xs text-gray-600 mb-2 leading-relaxed">
-                مخصص لك ولطاقم الصيدلية لمتابعة <b>طلبات العملاء الواردة</b> وتغيير حالتها، وتعديل <b>مخزون الأدوية والأسعار</b> وإضافة أصناف جديدة. (محمي برمز مرور: <b>1234</b>).
+                مخصص لك ولطاقم الصيدلية لمتابعة <b>طلبات العملاء الواردة</b> وتغيير حالتها، وتعديل <b>مخزون الأدوية والأسعار</b> وإضافة أصناف جديدة. (محمي بكلمة المرور الخاصة بك).
               </p>
 
               <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl p-2 mb-2" dir="ltr">
@@ -468,7 +468,7 @@ export const LinksModal: React.FC<LinksModalProps> = ({
                 <button
                   type="button"
                   onClick={() => {
-                    const msg = `🔐 *رابط لوحة تحكم وإدارة صيدلية د. هبه الشواربي* 📋\n\nتفضل هذا الرابط المباشر لإدخال الأدوية وتعديل الأسعار والمخزون ومتابعة الطلبات مباشرة من الهاتف أو الكمبيوتر من أي مكان:\n🔗 ${adminUrl}\n\nرمز الدخول: 1234 أو 2222`;
+                    const msg = `🔐 *رابط لوحة تحكم وإدارة صيدلية د. هبه الشواربي* 📋\n\nتفضل هذا الرابط المباشر لإدخال الأدوية وتعديل الأسعار والمخزون ومتابعة الطلبات مباشرة من الهاتف أو الكمبيوتر من أي مكان:\n🔗 ${adminUrl}\n\n(الدخول بكلمة المرور المخصصة للإدارة)`;
                     window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
                   }}
                   className="text-xs bg-[#168c4a] hover:bg-[#12723c] text-white font-bold px-3 py-1.5 rounded-xl inline-flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer"

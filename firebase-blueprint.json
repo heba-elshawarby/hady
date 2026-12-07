@@ -50,13 +50,19 @@
     },
     "PharmacySetting": {
       "title": "PharmacySetting",
-      "description": "Public store configuration (name, phone, whatsapp, address)",
+      "description": "Public store configuration and salted admin credential hashes",
       "type": "object",
       "properties": {
         "name": { "type": "string", "maxLength": 200 },
         "phone": { "type": "string", "maxLength": 30 },
         "whatsapp": { "type": "string", "maxLength": 30 },
-        "address": { "type": "string", "maxLength": 500 }
+        "address": { "type": "string", "maxLength": 500 },
+        "initialized": { "type": "boolean" },
+        "ownerSalt": { "type": "string", "maxLength": 128 },
+        "ownerHash": { "type": "string", "maxLength": 256 },
+        "pharmacistSalt": { "type": "string", "maxLength": 128 },
+        "pharmacistHash": { "type": "string", "maxLength": 256 },
+        "updatedAt": { "type": "string", "maxLength": 60 }
       }
     }
   },

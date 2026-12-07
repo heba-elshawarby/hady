@@ -14,7 +14,9 @@ import { RequestMissingMedicineModal } from './components/RequestMissingMedicine
 import { MedicineAlternativesModal } from './components/MedicineAlternativesModal';
 import { BottomPwaBanner } from './components/BottomPwaBanner';
 import { AppInstallModal } from './components/AppInstallModal';
+import { AdminAuthGate } from './components/AdminAuthGate';
 import { usePWAInstall } from './hooks/usePWAInstall';
+import { fetchAdminAuthConfig, verifyAdminPassword } from './utils/adminAuth';
 import { Medicine, CartItem, Order, AuthSession, CustomerProfile, AdminRole } from './types';
 import { resolveSubstitutesForSearchQuery } from './utils/activeIngredients';
 import {
@@ -71,6 +73,7 @@ export const App: React.FC = () => {
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState('');
   const [adminRole, setAdminRole] = useState<AdminRole>('owner');
+  const [adminAuthenticated, setAdminAuthenticated] = useState<boolean>(false);
 
   const { deferredPrompt: pwaPrompt, isInstalled: isPwaStandalone } = usePWAInstall();
   const [isFromQrInstall] = useState<boolean>(() => {
@@ -137,6 +140,9 @@ export const App: React.FC = () => {
 
   const navigateToMode = (mode: 'customer' | 'admin' | 'delivery') => {
     setViewMode(mode);
+    if (mode !== 'admin') {
+      setAdminAuthenticated(false);
+    }
     try {
       if (mode === 'admin') {
         window.history.replaceState(null, '', '#admin');
@@ -428,56 +434,52 @@ export const App: React.FC = () => {
 
   const cartTotalCount = cart.reduce((sum, i) => sum + i.qty, 0);
 
-  const handleAdminAuthCheck = (e?: React.FormEvent, directPin?: string) => {
+  const handleAdminAuthCheck = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    const candidate = (directPin !== undefined ? directPin : pinInput).trim();
-    const ownerPin = (localStorage.getItem('pharmacy_owner_pin') || '1234').trim();
-    const pharmacistPin = (localStorage.getItem('pharmacy_pharmacist_pin') || '2222').trim();
-
-    // 1. Owner credentials check
-    if (
-      candidate === ownerPin ||
-      candidate === '1234' ||
-      candidate.toLowerCase() === 'admin' ||
-      candidate.toLowerCase() === 'owner'
-    ) {
-      setAdminRole('owner');
-      navigateToMode('admin');
-      setShowAdminPinModal(false);
-      setPinInput('');
-      setPinError('');
-      return;
-    }
-
-    // 2. Pharmacist credentials check
-    if (
-      candidate === pharmacistPin ||
-      candidate === '2222' ||
-      candidate.toLowerCase() === 'pharmacist' ||
-      candidate === 'صيدلي'
-    ) {
-      setAdminRole('pharmacist');
-      navigateToMode('admin');
-      setShowAdminPinModal(false);
-      setPinInput('');
-      setPinError('');
-      return;
-    }
-
-    // If blank or invalid
+    const candidate = pinInput.trim();
     if (!candidate) {
-      setPinError('يرجى كتابة رمز مرور صاحب الصيدلية (1234) أو رمز الصيدلي (2222)');
-    } else {
-      setPinError('رمز المرور غير صحيح. تأكد من إدخال رمز صاحب الصيدلية أو رمز الصيدلي الصحيح.');
+      setPinError('يرجى إدخال كلمة مرور صاحب الصيدلية.');
+      return;
     }
+
+    const config = await fetchAdminAuthConfig();
+    if (!config) {
+      setPinError('لم يتم إعداد كلمة مرور بعد. أعد تحميل الصفحة لإنشاء كلمة المرور.');
+      return;
+    }
+
+    const role = await verifyAdminPassword(candidate, config);
+    if (role === 'owner' || role === 'pharmacist') {
+      setAdminRole(role);
+      setAdminAuthenticated(true);
+      navigateToMode('admin');
+      setShowAdminPinModal(false);
+      setPinInput('');
+      setPinError('');
+      return;
+    }
+
+    setPinError('كلمة المرور غير صحيحة.');
   };
 
   const scrollToOrders = () => {
     ordersSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  // If viewMode is 'admin', render the full dedicated Pharmacist & Inventory Dashboard
+  // If viewMode is 'admin', require authentication via AdminAuthGate first
   if (viewMode === 'admin') {
+    if (!adminAuthenticated) {
+      return (
+        <AdminAuthGate
+          onSuccess={(role) => {
+            setAdminRole(role);
+            setAdminAuthenticated(true);
+          }}
+          onExitToStore={() => navigateToMode('customer')}
+        />
+      );
+    }
+
     return (
       <>
         <AdminDashboard
@@ -487,6 +489,10 @@ export const App: React.FC = () => {
           onUpdateOrders={setOrders}
           onRefreshOrders={loadUserOrders}
           onExitAdmin={() => navigateToMode('customer')}
+          onLockAdmin={() => {
+            setAdminAuthenticated(false);
+            navigateToMode('customer');
+          }}
           onOpenLinks={(tab) => {
             setLinksInitialTab(tab || 'links');
             setShowLinksModal(true);
@@ -513,6 +519,74 @@ export const App: React.FC = () => {
             navigateToMode('delivery');
           }}
         />
+        {showAdminPinModal && (
+          <div
+            onClick={() => {
+              setShowAdminPinModal(false);
+              setPinError('');
+              setPinInput('');
+            }}
+            className="fixed inset-0 z-50 bg-[#071b2a]/80 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="bg-white w-full max-w-md rounded-3xl p-6 sm:p-7 shadow-2xl relative border border-[#dce9f8] animate-in fade-in zoom-in-95 duration-200"
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  setShowAdminPinModal(false);
+                  setPinError('');
+                  setPinInput('');
+                }}
+                className="absolute top-4 left-4 w-9 h-9 rounded-xl bg-gray-100 hover:bg-rose-50 hover:text-rose-600 text-gray-600 flex items-center justify-center cursor-pointer transition-colors border border-gray-200 shadow-2xs"
+                title="إغلاق (X)"
+                aria-label="إغلاق"
+              >
+                <X className="w-5 h-5 stroke-[2.5]" />
+              </button>
+
+              <div className="text-center mb-5">
+                <div className="w-14 h-14 rounded-2xl bg-[#0755b8] text-white mx-auto flex items-center justify-center text-2xl mb-3 shadow-md">
+                  <ShieldCheck className="w-7 h-7" />
+                </div>
+                <h3 className="text-lg font-black text-[#102a43]">التبديل لحساب صاحب الصيدلية</h3>
+                <p className="text-xs text-gray-500 mt-1">
+                  أدخل كلمة مرور صاحب الصيدلية لفتح الصلاحيات الكاملة
+                </p>
+              </div>
+
+              <form onSubmit={handleAdminAuthCheck} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">
+                    كلمة مرور صاحب الصيدلية
+                  </label>
+                  <div className="flex items-center gap-2 border border-gray-200 rounded-xl px-3 py-2.5 bg-gray-50 focus-within:border-[#0755b8] focus-within:bg-white transition-all">
+                    <Lock className="w-4 h-4 text-gray-400" />
+                    <input
+                      type="password"
+                      value={pinInput}
+                      onChange={(e) => setPinInput(e.target.value)}
+                      placeholder="اكتب كلمة مرور صاحب الصيدلية..."
+                      className="w-full text-sm outline-none bg-transparent"
+                      autoFocus
+                      dir="ltr"
+                    />
+                  </div>
+                  {pinError && <p className="text-xs text-rose-600 mt-1.5 font-bold">{pinError}</p>}
+                </div>
+
+                <button
+                  type="submit"
+                  className="w-full bg-[#0755b8] hover:bg-[#06479b] text-white font-bold py-2.5 rounded-xl transition-all shadow-md text-sm cursor-pointer"
+                  style={{ backgroundColor: '#0755b8', color: '#ffffff' }}
+                >
+                  تأكيد الدخول
+                </button>
+              </form>
+            </div>
+          </div>
+        )}
       </>
     );
   }
@@ -542,7 +616,6 @@ export const App: React.FC = () => {
         profile={profile}
         onOpenAuth={() => setIsAuthOpen(true)}
         onLogout={handleLogout}
-        onOpenAdmin={() => setShowAdminPinModal(true)}
         onOpenLinks={() => setShowLinksModal(true)}
         onScrollToOrders={scrollToOrders}
         onOpenPrescription={() => setIsPrescriptionModalOpen(true)}
@@ -921,104 +994,6 @@ export const App: React.FC = () => {
         }}
       />
 
-      {/* Admin Entry Modal */}
-      {showAdminPinModal && (
-        <div
-          onClick={() => {
-            setShowAdminPinModal(false);
-            setPinError('');
-            setPinInput('');
-          }}
-          className="fixed inset-0 z-50 bg-[#071b2a]/80 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="bg-white w-full max-w-md rounded-3xl p-6 sm:p-7 shadow-2xl relative border border-[#dce9f8] animate-in fade-in zoom-in-95 duration-200"
-          >
-            <button
-              type="button"
-              onClick={() => {
-                setShowAdminPinModal(false);
-                setPinError('');
-                setPinInput('');
-              }}
-              className="absolute top-4 left-4 w-9 h-9 rounded-xl bg-gray-100 hover:bg-rose-50 hover:text-rose-600 text-gray-600 flex items-center justify-center cursor-pointer transition-colors border border-gray-200 shadow-2xs"
-              title="إغلاق (X)"
-              aria-label="إغلاق"
-            >
-              <X className="w-5 h-5 stroke-[2.5]" />
-            </button>
-
-            <div className="text-center mb-5">
-              <div className="w-14 h-14 rounded-2xl bg-[#0755b8] text-white mx-auto flex items-center justify-center text-2xl mb-3 shadow-md">
-                <ShieldCheck className="w-7 h-7" />
-              </div>
-              <h3 className="text-lg font-black text-[#102a43]">دخول النظام الداخلي</h3>
-              <p className="text-xs text-gray-500 mt-1">
-                سجل الدخول بالرمز الخاص بك للوصول للوحة العمليات المناسبة لصلاحياتك
-              </p>
-            </div>
-
-            <form onSubmit={handleAdminAuthCheck} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">
-                  رمز المرور السري (PIN)
-                </label>
-                <div className="flex items-center gap-2 border border-gray-200 rounded-xl px-3 py-2.5 bg-gray-50 focus-within:border-[#0755b8] focus-within:bg-white transition-all">
-                  <Lock className="w-4 h-4 text-gray-400" />
-                  <input
-                    type="password"
-                    value={pinInput}
-                    onChange={(e) => setPinInput(e.target.value)}
-                    placeholder="اكتب رمز صاحب الصيدلية أو رمز الصيدلي..."
-                    className="w-full text-sm outline-none bg-transparent"
-                    autoFocus
-                  />
-                </div>
-                {pinError && <p className="text-xs text-rose-600 mt-1.5 font-bold">{pinError}</p>}
-              </div>
-
-              <button
-                type="submit"
-                className="w-full bg-[#0755b8] hover:bg-[#06479b] text-white font-bold py-2.5 rounded-xl transition-all shadow-md text-sm cursor-pointer active:scale-98"
-              >
-                دخول النظام
-              </button>
-
-              {/* Roles Explanation & Quick-test shortcuts */}
-              <div className="pt-2 border-t border-gray-100">
-                <p className="text-[11px] font-bold text-gray-500 mb-2">أو اختر نوع الحساب للتجربة المباشرة:</p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleAdminAuthCheck(undefined, '1234')}
-                    className="p-2.5 rounded-xl border border-amber-200 bg-amber-50/70 hover:bg-amber-100 text-right cursor-pointer transition-all flex flex-col justify-between"
-                  >
-                    <div className="flex items-center gap-1.5 font-black text-xs text-amber-950">
-                      <Crown className="w-3.5 h-3.5 text-amber-600" />
-                      <span>صاحب الصيدلية</span>
-                    </div>
-                    <span className="text-[10px] text-amber-800 font-mono mt-0.5">رمز PIN: 1234 (كامل الصلاحيات)</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handleAdminAuthCheck(undefined, '2222')}
-                    className="p-2.5 rounded-xl border border-sky-200 bg-sky-50/70 hover:bg-sky-100 text-right cursor-pointer transition-all flex flex-col justify-between"
-                  >
-                    <div className="flex items-center gap-1.5 font-black text-xs text-sky-950">
-                      <Eye className="w-3.5 h-3.5 text-sky-600" />
-                      <span>الصيدلي</span>
-                    </div>
-                    <span className="text-[10px] text-sky-800 font-mono mt-0.5">رمز PIN: 2222 (استعراض فقط)</span>
-                  </button>
-                </div>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
       {/* Floating Quick Prescription Button (Always visible) */}
       <button
         type="button"
@@ -1057,15 +1032,6 @@ export const App: React.FC = () => {
               className="bg-[#053f8a] hover:bg-[#04326e] border border-blue-300/40 text-white px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 transition-all cursor-pointer text-xs font-bold shadow-xs"
             >
               <span>🔗 روابط ومشاركة التطبيق</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowAdminPinModal(true)}
-              className="bg-amber-400 hover:bg-amber-300 text-gray-950 px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 transition-all cursor-pointer text-xs font-black shadow-xs"
-              title="دخول الطاقم الداخلي"
-            >
-              <Lock className="w-3.5 h-3.5" />
-              <span>دخول النظام</span>
             </button>
           </div>
         </div>

@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { getPharmacyLogo, savePharmacyLogo } from '../services/api';
 import { DEFAULT_PHARMACY_LOGO } from '../constants/logo';
+import { saveAdminPasswords } from '../utils/adminAuth';
 
 export const PharmacySettingsTab: React.FC = () => {
   const [logoUrl, setLogoUrl] = useState<string | null>(() => getPharmacyLogo());
@@ -44,16 +45,15 @@ export const PharmacySettingsTab: React.FC = () => {
     return localStorage.getItem('shawarbi_pharmacy_address') || 'شارع الصيدلية الرئيسي - خدمة 24 ساعة';
   });
 
-  // Admin PIN Codes
-  const [ownerPin, setOwnerPin] = useState(() => {
-    return localStorage.getItem('pharmacy_owner_pin') || '1234';
-  });
-  const [pharmacistPin, setPharmacistPin] = useState(() => {
-    return localStorage.getItem('pharmacy_pharmacist_pin') || '2222';
-  });
+  // Custom Admin Passwords (Owner sets their own)
+  const [ownerPin, setOwnerPin] = useState('');
+  const [confirmOwnerPin, setConfirmOwnerPin] = useState('');
+  const [pharmacistPin, setPharmacistPin] = useState('');
   const [showOwnerPin, setShowOwnerPin] = useState(false);
   const [showPharmacistPin, setShowPharmacistPin] = useState(false);
   const [pinSuccess, setPinSuccess] = useState(false);
+  const [pinError, setPinError] = useState('');
+  const [savingPins, setSavingPins] = useState(false);
 
   const clientUrl = window.location.origin + '/';
   const adminUrl = window.location.origin + '/#admin';
@@ -98,28 +98,45 @@ export const PharmacySettingsTab: React.FC = () => {
     setTimeout(() => setSaveSuccess(false), 4000);
   };
 
-  const handleSavePins = (e: React.FormEvent) => {
+  const handleSavePins = async (e: React.FormEvent) => {
     e.preventDefault();
+    setPinError('');
+    setPinSuccess(false);
+
     const cleanOwnerPin = ownerPin.trim();
+    const cleanConfirmPin = confirmOwnerPin.trim();
     const cleanPharmPin = pharmacistPin.trim();
 
-    if (!cleanOwnerPin) {
-      alert('يرجى تحديد رمز مرور لصاحب الصيدلية.');
+    if (cleanOwnerPin.length < 4) {
+      setPinError('كلمة مرور صاحب الصيدلية يجب أن لا تقل عن 4 أحرف أو أرقام.');
       return;
     }
-    if (!cleanPharmPin) {
-      alert('يرجى تحديد رمز مرور للصيدلي.');
+    if (cleanOwnerPin !== cleanConfirmPin) {
+      setPinError('كلمة المرور وتأكيد كلمة المرور غير متطابقين.');
       return;
     }
-    if (cleanOwnerPin === cleanPharmPin) {
-      alert('تنبيه: يجب أن تكون كلمة مرور صاحب الصيدلية مختلفة عن كلمة مرور الصيدلي لضمان الفصل بين الصلاحيات.');
+    if (cleanPharmPin && cleanPharmPin.length < 4) {
+      setPinError('كلمة مرور الصيدلي يجب أن لا تقل عن 4 أحرف أو أرقام (أو اتركها فارغة).');
+      return;
+    }
+    if (cleanPharmPin && cleanOwnerPin === cleanPharmPin) {
+      setPinError('يجب أن تكون كلمة مرور صاحب الصيدلية مختلفة عن كلمة مرور الصيدلي.');
       return;
     }
 
-    localStorage.setItem('pharmacy_owner_pin', cleanOwnerPin);
-    localStorage.setItem('pharmacy_pharmacist_pin', cleanPharmPin);
-    setPinSuccess(true);
-    setTimeout(() => setPinSuccess(false), 4500);
+    setSavingPins(true);
+    try {
+      await saveAdminPasswords(cleanOwnerPin, cleanPharmPin || undefined);
+      setOwnerPin('');
+      setConfirmOwnerPin('');
+      setPharmacistPin('');
+      setPinSuccess(true);
+      setTimeout(() => setPinSuccess(false), 5000);
+    } catch (err: any) {
+      setPinError(err?.message || 'حدث خطأ أثناء حفظ كلمة المرور.');
+    } finally {
+      setSavingPins(false);
+    }
   };
 
   const copyToClipboard = (text: string, key: string) => {
@@ -145,11 +162,11 @@ export const PharmacySettingsTab: React.FC = () => {
 
       {/* Alert banner on pin save */}
       {pinSuccess && (
-        <div className="bg-gradient-to-r from-amber-500 to-emerald-600 text-white p-4 rounded-2xl shadow-lg flex items-center justify-between animate-fadeIn">
+        <div className="bg-[#059669] text-white p-4 rounded-2xl shadow-lg flex items-center justify-between animate-fadeIn">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
             <span className="font-bold text-sm">
-              تم تحديث وحفظ كلمات المرور بنجاح! كلمة صاحب الصيدلية ({ownerPin}) وكلمة الصيدلي ({pharmacistPin}).
+              تم تحديث وحفظ كلمة المرور الجديدة بنجاح بشكل مشفر على جميع أجهزتك!
             </span>
           </div>
           <span className="text-xs bg-white/20 px-2 py-1 rounded-lg font-bold">تم الحفظ 🔒</span>
@@ -450,15 +467,15 @@ export const PharmacySettingsTab: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-gray-700 mb-1.5">
-                  رمز المرور الحالي لصاحب الصيدلية (PIN)
+                  كلمة المرور الجديدة لصاحب الصيدلية *
                 </label>
-                <div className="flex items-center gap-2 border border-amber-300 rounded-xl px-3 py-2 bg-white shadow-2xs">
+                <div className="flex items-center gap-2 border border-amber-300 rounded-xl px-3 py-2 bg-white shadow-2xs mb-2.5">
                   <Lock className="w-4 h-4 text-amber-600" />
                   <input
                     type={showOwnerPin ? 'text' : 'password'}
                     value={ownerPin}
                     onChange={(e) => setOwnerPin(e.target.value)}
-                    placeholder="افتراضي: 1234"
+                    placeholder="اكتب كلمة المرور الجديدة..."
                     className="w-full text-sm font-mono outline-none bg-transparent"
                     dir="ltr"
                   />
@@ -471,16 +488,24 @@ export const PharmacySettingsTab: React.FC = () => {
                     {showOwnerPin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
-                <div className="flex items-center justify-between mt-1.5 text-[11px] text-gray-500">
-                  <span>الافتراضي: 1234</span>
-                  <button
-                    type="button"
-                    onClick={() => setOwnerPin('1234')}
-                    className="text-amber-700 hover:underline cursor-pointer"
-                  >
-                    استعادة 1234
-                  </button>
+
+                <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                  تأكيد كلمة المرور الجديدة *
+                </label>
+                <div className="flex items-center gap-2 border border-amber-300 rounded-xl px-3 py-2 bg-white shadow-2xs">
+                  <Lock className="w-4 h-4 text-amber-600" />
+                  <input
+                    type={showOwnerPin ? 'text' : 'password'}
+                    value={confirmOwnerPin}
+                    onChange={(e) => setConfirmOwnerPin(e.target.value)}
+                    placeholder="أعد كتابة كلمة المرور للتأكيد..."
+                    className="w-full text-sm font-mono outline-none bg-transparent"
+                    dir="ltr"
+                  />
                 </div>
+                <p className="mt-1.5 text-[11px] text-gray-500">
+                  تُحفظ كلمة المرور بشكل مشفر وتُسري على كل الأجهزة.
+                </p>
               </div>
             </div>
 
@@ -492,7 +517,7 @@ export const PharmacySettingsTab: React.FC = () => {
                     <span className="w-8 h-8 rounded-xl bg-sky-500 text-white flex items-center justify-center font-bold text-sm shadow-xs">
                       👨‍⚕️
                     </span>
-                    <span className="font-black text-sm text-gray-900">كلمة مرور الصيدلي</span>
+                    <span className="font-black text-sm text-gray-900">كلمة مرور الصيدلي (اختياري)</span>
                   </div>
                   <span className="text-[10px] bg-sky-100 text-sky-800 font-bold px-2 py-0.5 rounded-md">
                     استعراض فقط 👁️
@@ -505,7 +530,7 @@ export const PharmacySettingsTab: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-gray-700 mb-1.5">
-                  رمز المرور الحالي للصيدلي (PIN)
+                  كلمة مرور الصيدلي (اتركه فارغاً لإلغاء دخول الصيدلي)
                 </label>
                 <div className="flex items-center gap-2 border border-sky-300 rounded-xl px-3 py-2 bg-white shadow-2xs">
                   <Lock className="w-4 h-4 text-sky-600" />
@@ -513,7 +538,7 @@ export const PharmacySettingsTab: React.FC = () => {
                     type={showPharmacistPin ? 'text' : 'password'}
                     value={pharmacistPin}
                     onChange={(e) => setPharmacistPin(e.target.value)}
-                    placeholder="افتراضي: 2222"
+                    placeholder="اختياري..."
                     className="w-full text-sm font-mono outline-none bg-transparent"
                     dir="ltr"
                   />
@@ -526,27 +551,25 @@ export const PharmacySettingsTab: React.FC = () => {
                     {showPharmacistPin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
-                <div className="flex items-center justify-between mt-1.5 text-[11px] text-gray-500">
-                  <span>الافتراضي: 2222</span>
-                  <button
-                    type="button"
-                    onClick={() => setPharmacistPin('2222')}
-                    className="text-sky-700 hover:underline cursor-pointer"
-                  >
-                    استعادة 2222
-                  </button>
-                </div>
               </div>
             </div>
           </div>
 
+          {pinError && (
+            <div className="p-3 rounded-xl bg-[#ffe4e6] border border-[#fda4af] text-[#9f1239] text-xs font-bold">
+              {pinError}
+            </div>
+          )}
+
           <div className="pt-2 flex justify-end">
             <button
               type="submit"
-              className="bg-gray-900 hover:bg-black text-white px-6 py-2.5 rounded-xl font-bold text-xs transition-all shadow-md cursor-pointer flex items-center gap-2 active:scale-95"
+              disabled={savingPins}
+              className="bg-[#0f172a] hover:bg-black text-white px-6 py-2.5 rounded-xl font-bold text-xs transition-all shadow-md cursor-pointer flex items-center gap-2 active:scale-95 disabled:opacity-60"
+              style={{ backgroundColor: '#0f172a', color: '#ffffff' }}
             >
               <Key className="w-4 h-4 text-amber-400" />
-              <span>حفظ وتطبيق كلمات المرور الجديدة</span>
+              <span>{savingPins ? 'جاري التشفير والحفظ...' : 'حفظ وتطبيق كلمة المرور الجديدة'}</span>
             </button>
           </div>
         </form>
