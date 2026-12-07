@@ -93,7 +93,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               type="button"
               onClick={onScrollToOrders}
-              className="text-xs sm:text-sm font-bold text-[#0755b8] hover:bg-[#f0f6ff] border border-[#dbeaff] px-3 py-2 rounded-xl transition-all cursor-pointer"
+              className="text-xs sm:text-sm font-bold bg-[#0755b8] hover:bg-[#06479b] text-white border border-[#06479b] px-3.5 py-2 rounded-xl transition-all cursor-pointer shadow-sm whitespace-nowrap shrink-0"
             >
               📦 طلباتي
             </button>
@@ -103,7 +103,7 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 type="button"
                 onClick={onDownloadApp || onOpenInstall}
-                className="flex items-center gap-1.5 text-xs sm:text-sm font-black text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 border border-emerald-400 px-3.5 py-2 rounded-xl transition-all cursor-pointer shadow-md active:scale-95"
+                className="flex items-center gap-1.5 text-xs sm:text-sm font-black text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 border border-emerald-400 px-3.5 py-2 rounded-xl transition-all cursor-pointer shadow-md active:scale-95 whitespace-nowrap shrink-0"
                 title="تحميل التطبيق مباشرة على جهازك"
               >
                 <Download className="w-4 h-4 text-white" />
@@ -113,7 +113,7 @@ export const Header: React.FC<HeaderProps> = ({
 
             {/* User Account */}
             {session ? (
-              <div className="flex items-center gap-2 bg-[#f0f6ff] border border-[#dbeaff] px-3 py-1.5 rounded-xl text-xs sm:text-sm">
+              <div className="flex items-center gap-2 bg-[#e4efff] border border-[#9fc4f7] px-3 py-1.5 rounded-xl text-xs sm:text-sm">
                 <div className="w-7 h-7 rounded-full bg-[#0755b8] text-white flex items-center justify-center font-bold text-xs">
                   <User className="w-4 h-4" />
                 </div>
@@ -122,25 +122,25 @@ export const Header: React.FC<HeaderProps> = ({
                     {profile?.full_name || session.user.email}
                   </p>
                   {profile?.customer_number && (
-                    <p className="text-[10px] text-gray-500">رقم العميل: {profile.customer_number}</p>
+                    <p className="text-[10px] text-gray-600">رقم العميل: {profile.customer_number}</p>
                   )}
                 </div>
                 <button
                   type="button"
                   onClick={onLogout}
                   title="تسجيل الخروج"
-                  className="text-gray-400 hover:text-[#f20c69] p-1 transition-colors cursor-pointer"
+                  className="bg-rose-600 hover:bg-rose-700 text-white p-1.5 rounded-lg transition-colors cursor-pointer"
                 >
-                  <LogOut className="w-4 h-4" />
+                  <LogOut className="w-3.5 h-3.5" />
                 </button>
               </div>
             ) : (
               <button
                 type="button"
                 onClick={onOpenAuth}
-                className="flex items-center gap-1.5 bg-[#f0f6ff] hover:bg-[#e1eeff] text-[#0755b8] border border-[#dbeaff] px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer"
+                className="flex items-center gap-1.5 bg-[#102a43] hover:bg-[#1a3d5f] text-white border border-[#102a43] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer shadow-sm whitespace-nowrap shrink-0"
               >
-                <User className="w-4 h-4 text-[#0755b8]" />
+                <User className="w-4 h-4 text-white" />
                 <span>حسابي</span>
               </button>
             )}

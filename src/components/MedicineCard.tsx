@@ -158,10 +158,10 @@ export const MedicineCard: React.FC<MedicineCardProps> = ({ medicine, onAddToCar
               <button
                 type="button"
                 onClick={() => onViewAlternatives(medicine)}
-                className="w-full text-center text-[11px] font-bold text-[#0755b8] hover:text-[#06479b] hover:bg-blue-50 py-1.5 rounded-xl transition-colors cursor-pointer flex items-center justify-center gap-1 border border-blue-100"
+                className="w-full text-center text-[11px] font-bold bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-xl transition-colors cursor-pointer flex items-center justify-center gap-1.5 shadow-xs"
                 title="عرض البدائل المتوفرة في الصيدلية بنفس المادة الفعالة"
               >
-                <ArrowLeftRight className="w-3 h-3 text-[#f20c69]" />
+                <ArrowLeftRight className="w-3.5 h-3.5 text-amber-300" />
                 <span>عرض البدائل المتوفرة</span>
               </button>
             )}

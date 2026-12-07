@@ -546,7 +546,7 @@ export const MedicineDetailEditModal: React.FC<MedicineDetailEditModalProps> = (
                 className={`py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                   department === 'medicines'
                     ? 'bg-[#0755b8] text-white border-[#0755b8] shadow-sm ring-2 ring-blue-300'
-                    : 'bg-white text-gray-700 border-gray-200 hover:bg-blue-50'
+                    : 'bg-[#e3effd] text-[#0b3b75] border-[#96c0f6] hover:bg-[#0755b8] hover:text-white'
                 }`}
               >
                 <span>💊</span>
@@ -565,7 +565,7 @@ export const MedicineDetailEditModal: React.FC<MedicineDetailEditModalProps> = (
                 className={`py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                   department === 'cosmetics'
                     ? 'bg-[#db2777] text-white border-[#db2777] shadow-sm ring-2 ring-pink-300'
-                    : 'bg-white text-gray-700 border-gray-200 hover:bg-pink-50'
+                    : 'bg-pink-100 text-pink-900 border-pink-300 hover:bg-[#db2777] hover:text-white'
                 }`}
               >
                 <span>🧴</span>
@@ -584,7 +584,7 @@ export const MedicineDetailEditModal: React.FC<MedicineDetailEditModalProps> = (
                 className={`py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                   department === 'mens'
                     ? 'bg-[#1e3a8a] text-white border-[#1e3a8a] shadow-sm ring-2 ring-indigo-300'
-                    : 'bg-white text-gray-700 border-gray-200 hover:bg-indigo-50'
+                    : 'bg-indigo-100 text-indigo-900 border-indigo-300 hover:bg-[#1e3a8a] hover:text-white'
                 }`}
               >
                 <span>⚡</span>
@@ -618,7 +618,7 @@ export const MedicineDetailEditModal: React.FC<MedicineDetailEditModalProps> = (
                       className={`text-[11px] font-bold px-2.5 py-1.5 rounded-xl border transition-all cursor-pointer flex items-center gap-1 ${
                         isSelected
                           ? selectedBgClass
-                          : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
+                          : 'bg-[#e8f1fc] text-[#102a43] border-[#96c0f6] hover:bg-[#0755b8] hover:text-white'
                       }`}
                     >
                       <span>{cat.icon}</span>
@@ -831,7 +831,7 @@ export const MedicineDetailEditModal: React.FC<MedicineDetailEditModalProps> = (
                     className={`text-[10px] font-bold px-2.5 py-1 rounded-lg border transition-all cursor-pointer ${
                       dose === item.val
                         ? 'bg-[#0755b8] text-white border-[#0755b8] shadow-xs scale-105'
-                        : 'bg-white text-gray-700 hover:bg-blue-50 hover:text-[#0755b8] border-gray-200'
+                        : 'bg-[#e8f1fc] text-[#0b3b75] hover:bg-[#0755b8] hover:text-white border-[#96c0f6]'
                     }`}
                   >
                     {item.label}
@@ -846,7 +846,7 @@ export const MedicineDetailEditModal: React.FC<MedicineDetailEditModalProps> = (
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl border border-gray-200 text-gray-700 text-xs font-bold hover:bg-gray-50 transition-colors cursor-pointer"
+              className="px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold transition-colors cursor-pointer"
             >
               إلغاء
             </button>

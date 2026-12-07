@@ -203,14 +203,14 @@ export const MissingMedicinesManager: React.FC<MissingMedicinesManagerProps> = (
           </div>
 
           {/* Filter Pills */}
-          <div className="flex items-center gap-1.5 bg-[#f0f5fc] p-1 rounded-2xl border border-[#dce8f7] w-full sm:w-auto">
+          <div className="flex items-center gap-1.5 bg-slate-200 p-1 rounded-2xl border border-slate-300 w-full sm:w-auto">
             <button
               type="button"
               onClick={() => setStatusFilter('all')}
               className={`flex-1 sm:flex-none px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 statusFilter === 'all'
                   ? 'bg-[#0755b8] text-white shadow-xs'
-                  : 'text-gray-600 hover:bg-white/60'
+                  : 'bg-slate-700 text-white hover:bg-slate-800'
               }`}
             >
               الكل ({requests.length})
@@ -221,7 +221,7 @@ export const MissingMedicinesManager: React.FC<MissingMedicinesManagerProps> = (
               className={`flex-1 sm:flex-none px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 statusFilter === 'pending'
                   ? 'bg-rose-600 text-white shadow-xs'
-                  : 'text-gray-600 hover:bg-white/60'
+                  : 'bg-rose-100 text-rose-900 border border-rose-300 hover:bg-rose-600 hover:text-white'
               }`}
             >
               معلق ({pendingCount})
@@ -232,7 +232,7 @@ export const MissingMedicinesManager: React.FC<MissingMedicinesManagerProps> = (
               className={`flex-1 sm:flex-none px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 statusFilter === 'fulfilled'
                   ? 'bg-emerald-600 text-white shadow-xs'
-                  : 'text-gray-600 hover:bg-white/60'
+                  : 'bg-emerald-100 text-emerald-900 border border-emerald-300 hover:bg-emerald-600 hover:text-white'
               }`}
             >
               تم التوفير ({fulfilledCount})

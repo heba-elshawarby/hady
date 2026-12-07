@@ -328,17 +328,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             )}
 
             {/* View Switcher Toggle */}
-            <div className="flex items-center bg-black/25 p-1 rounded-xl text-xs">
+            <div className="flex items-center bg-[#091b2c] p-1 rounded-xl text-xs border border-blue-800/70">
               <button
                 type="button"
                 onClick={onExitAdmin}
-                className="px-2.5 py-1 rounded-lg font-bold text-white/90 hover:text-white hover:bg-white/20 transition-all flex items-center gap-1 cursor-pointer"
+                className="px-3 py-1.5 rounded-lg font-bold bg-[#1a4066] text-white hover:bg-[#225282] transition-all flex items-center gap-1 cursor-pointer"
                 title="الانتقال لمتجر العميل"
               >
                 <span>🛒</span>
                 <span>واجهة العميل</span>
               </button>
-              <span className="px-2.5 py-1 rounded-lg font-bold bg-[#f20c69] text-white shadow-xs flex items-center gap-1">
+              <span className="px-3 py-1.5 rounded-lg font-bold bg-[#f20c69] text-white shadow-xs flex items-center gap-1 mr-1">
                 <span>⚙️</span>
                 <span>لوحة الإدارة</span>
               </span>
@@ -348,7 +348,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <button
               type="button"
               onClick={handleInstallClick}
-              className="flex items-center gap-1.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-3 py-1.5 rounded-xl text-xs shadow-sm transition-all cursor-pointer animate-pulse"
+              className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3.5 py-1.5 rounded-xl text-xs shadow-sm transition-all cursor-pointer"
               title="تحميل لوحة الإدارة كبرنامج على جهازك مباشرة"
             >
               <Download className="w-3.5 h-3.5" />
@@ -363,10 +363,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 setSoundEnabled(next);
                 if (next) playNewOrderNotificationSound();
               }}
-              className={`flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              className={`flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 soundEnabled
-                  ? 'bg-amber-400 text-gray-950 shadow-xs'
-                  : 'bg-white/10 text-white/70 hover:bg-white/20'
+                  ? 'bg-amber-400 hover:bg-amber-300 text-gray-950 shadow-xs'
+                  : 'bg-slate-600 hover:bg-slate-500 text-white border border-slate-400/50'
               }`}
               title={soundEnabled ? 'صوت جرس الطلبات مفعل (انقر لكتم الصوت)' : 'صوت جرس الطلبات مكتوم (انقر لتفعيله)'}
             >
@@ -379,7 +379,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <button
                 type="button"
                 onClick={onOpenDelivery}
-                className="flex items-center gap-1 bg-amber-500 hover:bg-amber-600 text-white font-bold px-3 py-1.5 rounded-xl text-xs shadow-xs transition-all cursor-pointer"
+                className="flex items-center gap-1 bg-amber-500 hover:bg-amber-600 text-white font-bold px-3.5 py-1.5 rounded-xl text-xs shadow-xs transition-all cursor-pointer"
                 title="فتح بوابة شركة التوصيل والمندوبين"
               >
                 <Truck className="w-3.5 h-3.5" />
@@ -391,7 +391,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <button
               type="button"
               onClick={() => onOpenLinks('links')}
-              className="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer"
+              className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white border border-indigo-400/60 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-xs"
               title="عرض روابط المتجر والإدارة"
             >
               <span>🔗 الروابط والمشاركة</span>
@@ -400,20 +400,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
 
         {/* Admin Tabs */}
-        <div className="max-w-7xl mx-auto px-4 border-t border-white/10 flex items-center gap-2 overflow-x-auto no-scrollbar py-2">
+        <div className="max-w-7xl mx-auto px-4 border-t border-white/15 flex items-center gap-2 flex-wrap py-2.5">
           <button
             type="button"
             onClick={() => setActiveTab('orders')}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer ${
+            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer border ${
               activeTab === 'orders'
-                ? 'bg-[#f20c69] text-white shadow-sm'
-                : 'text-blue-100 hover:bg-white/10'
+                ? 'bg-[#f20c69] border-[#f20c69] text-white shadow-md'
+                : 'bg-[#1a3f66] hover:bg-[#235284] border-blue-400/40 text-white'
             }`}
           >
             <ClipboardList className="w-4 h-4" />
             <span>طلبات العملاء الواردة</span>
             {pendingOrders.length > 0 && (
-              <span className="bg-white text-[#f20c69] text-[10px] font-black px-1.5 py-0.2 rounded-full min-w-[18px] text-center">
+              <span className="bg-amber-400 text-gray-950 text-[10px] font-black px-1.5 py-0.2 rounded-full min-w-[18px] text-center">
                 {pendingOrders.length}
               </span>
             )}
@@ -421,17 +421,48 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           <button
             type="button"
+            onClick={() => setActiveTab('inventory')}
+            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer border ${
+              activeTab === 'inventory'
+                ? 'bg-[#f20c69] border-[#f20c69] text-white shadow-md'
+                : 'bg-[#1a3f66] hover:bg-[#235284] border-blue-400/40 text-white'
+            }`}
+          >
+            <Package className="w-4 h-4" />
+            <span>إدارة المخزون والأسعار</span>
+            {lowStockCount > 0 && (
+              <span className="bg-amber-400 text-gray-950 text-[10px] font-black px-1.5 py-0.2 rounded-full min-w-[18px] text-center">
+                {lowStockCount} ناقص
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('bulkImagesActive')}
+            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer border ${
+              activeTab === 'bulkImagesActive'
+                ? 'bg-[#f20c69] border-[#f20c69] text-white shadow-md'
+                : 'bg-sky-600 hover:bg-sky-500 border-sky-400 text-white shadow-xs'
+            }`}
+          >
+            <ImageIcon className="w-4 h-4" />
+            <span>روابط الصور والمادة الفعالة</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setActiveTab('customers')}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer ${
+            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer border ${
               activeTab === 'customers'
-                ? 'bg-[#f20c69] text-white shadow-sm'
-                : 'text-blue-100 hover:bg-white/10'
+                ? 'bg-[#f20c69] border-[#f20c69] text-white shadow-md'
+                : 'bg-[#1a3f66] hover:bg-[#235284] border-blue-400/40 text-white'
             }`}
           >
             <Users className="w-4 h-4" />
             <span>دليل وسجل العملاء</span>
             {customersCount > 0 && (
-              <span className="bg-white/20 text-white text-[10px] font-black px-1.5 py-0.2 rounded-full min-w-[18px] text-center">
+              <span className="bg-emerald-500 text-white text-[10px] font-black px-1.5 py-0.2 rounded-full min-w-[18px] text-center">
                 {customersCount}
               </span>
             )}
@@ -440,10 +471,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab('missingMedicines')}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer ${
+            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer border ${
               activeTab === 'missingMedicines'
-                ? 'bg-[#f20c69] text-white shadow-sm'
-                : 'text-blue-100 hover:bg-white/10'
+                ? 'bg-[#f20c69] border-[#f20c69] text-white shadow-md'
+                : 'bg-[#1a3f66] hover:bg-[#235284] border-blue-400/40 text-white'
             }`}
           >
             <Bell className="w-4 h-4 text-pink-300" />
@@ -457,42 +488,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           <button
             type="button"
-            onClick={() => setActiveTab('inventory')}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer ${
-              activeTab === 'inventory'
-                ? 'bg-[#f20c69] text-white shadow-sm'
-                : 'text-blue-100 hover:bg-white/10'
-            }`}
-          >
-            <Package className="w-4 h-4" />
-            <span>إدارة المخزون والأسعار</span>
-            {lowStockCount > 0 && (
-              <span className="bg-amber-400 text-gray-900 text-[10px] font-black px-1.5 py-0.2 rounded-full min-w-[18px] text-center">
-                {lowStockCount} ناقص
-              </span>
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('bulkImagesActive')}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer ${
-              activeTab === 'bulkImagesActive'
-                ? 'bg-[#f20c69] text-white shadow-sm'
-                : 'text-blue-100 hover:bg-white/10'
-            }`}
-          >
-            <ImageIcon className="w-4 h-4" />
-            <span>روابط الصور والمادة الفعالة</span>
-          </button>
-
-          <button
-            type="button"
             onClick={() => setActiveTab('stats')}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer ${
+            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer border ${
               activeTab === 'stats'
-                ? 'bg-[#f20c69] text-white shadow-sm'
-                : 'text-blue-100 hover:bg-white/10'
+                ? 'bg-[#f20c69] border-[#f20c69] text-white shadow-md'
+                : 'bg-[#1a3f66] hover:bg-[#235284] border-blue-400/40 text-white'
             }`}
           >
             <BarChart3 className="w-4 h-4" />
@@ -502,10 +502,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab('alternatives')}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer ${
+            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer border ${
               activeTab === 'alternatives'
-                ? 'bg-[#f20c69] text-white shadow-sm'
-                : 'text-blue-100 hover:bg-white/10'
+                ? 'bg-[#f20c69] border-[#f20c69] text-white shadow-md'
+                : 'bg-[#1a3f66] hover:bg-[#235284] border-blue-400/40 text-white'
             }`}
           >
             <Layers className="w-4 h-4" />
@@ -515,10 +515,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab('cosmetics')}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer ${
+            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer border ${
               activeTab === 'cosmetics'
-                ? 'bg-[#f20c69] text-white shadow-sm'
-                : 'text-blue-100 hover:bg-white/10'
+                ? 'bg-[#f20c69] border-[#f20c69] text-white shadow-md'
+                : 'bg-[#1a3f66] hover:bg-[#235284] border-blue-400/40 text-white'
             }`}
           >
             <Sparkles className="w-4 h-4" />
@@ -528,10 +528,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab('settings')}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer ${
+            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer border ${
               activeTab === 'settings'
-                ? 'bg-[#f20c69] text-white shadow-sm'
-                : 'text-blue-100 hover:bg-white/10'
+                ? 'bg-[#f20c69] border-[#f20c69] text-white shadow-md'
+                : 'bg-[#1a3f66] hover:bg-[#235284] border-blue-400/40 text-white'
             }`}
           >
             <Settings className="w-4 h-4" />
@@ -627,7 +627,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   setActiveTab('customers');
                   setNewCustomerAlert(null);
                 }}
-                className="bg-white text-emerald-800 hover:bg-emerald-50 text-xs font-black px-3 py-1.5 rounded-xl shadow-xs cursor-pointer transition-transform active:scale-95 whitespace-nowrap"
+                className="bg-amber-400 text-gray-950 hover:bg-amber-300 text-xs font-black px-3.5 py-1.5 rounded-xl shadow-xs cursor-pointer transition-transform active:scale-95 whitespace-nowrap"
               >
                 عرض سجل العملاء ←
               </button>
@@ -671,7 +671,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   setActiveTab('missingMedicines');
                   setMissingMedAlert(null);
                 }}
-                className="bg-white text-rose-800 hover:bg-rose-50 text-xs font-black px-3 py-1.5 rounded-xl shadow-xs cursor-pointer transition-transform active:scale-95 whitespace-nowrap"
+                className="bg-amber-400 text-gray-950 hover:bg-amber-300 text-xs font-black px-3.5 py-1.5 rounded-xl shadow-xs cursor-pointer transition-transform active:scale-95 whitespace-nowrap"
               >
                 عرض طلبات التوفير ←
               </button>
@@ -774,7 +774,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveTab('alternatives')}
-                  className="bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer"
+                  className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer shadow-xs"
                 >
                   البحث في دليل البدائل
                 </button>

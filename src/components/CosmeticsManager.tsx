@@ -104,10 +104,10 @@ export const CosmeticsManager: React.FC = () => {
               key={cat}
               type="button"
               onClick={() => setSelectedCategory(cat)}
-              className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
                 selectedCategory === cat
-                  ? 'bg-[#f20c69] text-white shadow-2xs'
-                  : 'bg-white border border-[#dbe8f8] text-[#0755b8] hover:bg-[#f5f9ff]'
+                  ? 'bg-[#f20c69] text-white shadow-sm'
+                  : 'bg-[#e3effd] border border-[#96c0f6] text-[#0b3b75] hover:bg-[#0755b8] hover:text-white'
               }`}
             >
               {cat}

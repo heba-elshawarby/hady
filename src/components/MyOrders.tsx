@@ -32,7 +32,7 @@ export const MyOrders: React.FC<MyOrdersProps> = ({ orders, loading, onRefresh }
           type="button"
           onClick={onRefresh}
           disabled={loading}
-          className="flex items-center gap-1.5 bg-[#f0f6ff] hover:bg-[#e1eeff] text-[#0755b8] border border-[#dbeaff] px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer"
+          className="flex items-center gap-1.5 bg-[#0755b8] hover:bg-[#06479b] text-white px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-xs"
         >
           <RotateCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           <span>تحديث الطلبات</span>

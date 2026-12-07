@@ -167,10 +167,10 @@ export const AdminMedicineCard: React.FC<AdminMedicineCardProps> = ({
               <button
                 type="button"
                 onClick={(e) => handleCopyName(medicine.name, e)}
-                className={`text-[10px] px-2 py-0.5 rounded-lg font-bold transition-all flex items-center gap-1 cursor-pointer border shadow-2xs ${
+                className={`text-[10px] px-2 py-0.5 rounded-lg font-bold transition-all flex items-center gap-1 cursor-pointer shadow-2xs ${
                   copied
-                    ? 'bg-emerald-600 text-white border-emerald-600 animate-pulse'
-                    : 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100 hover:border-emerald-400'
+                    ? 'bg-emerald-600 text-white animate-pulse'
+                    : 'bg-teal-600 hover:bg-teal-700 text-white'
                 }`}
                 title="نسخ اسم هذا الصنف لتسهيل البحث عن صوره ولصقها 📋"
               >
@@ -181,7 +181,7 @@ export const AdminMedicineCard: React.FC<AdminMedicineCardProps> = ({
                   </>
                 ) : (
                   <>
-                    <Copy className="w-3 h-3 text-emerald-700" />
+                    <Copy className="w-3 h-3 text-white" />
                     <span>نسخ</span>
                   </>
                 )}
@@ -191,7 +191,7 @@ export const AdminMedicineCard: React.FC<AdminMedicineCardProps> = ({
                 <button
                   type="button"
                   onClick={() => onEditDetails(medicine)}
-                  className="text-[10px] bg-blue-50 text-[#0755b8] hover:bg-blue-100 border border-blue-200 px-1.5 py-0.5 rounded-lg shrink-0 font-bold transition-colors flex items-center gap-0.5 cursor-pointer"
+                  className="text-[10px] bg-[#0755b8] hover:bg-[#06479b] text-white px-2 py-0.5 rounded-lg shrink-0 font-bold transition-colors flex items-center gap-0.5 cursor-pointer shadow-2xs"
                   title="دخول لتعديل الصنف"
                 >
                   <Edit3 className="w-3 h-3" />
@@ -391,10 +391,10 @@ export const AdminMedicineCard: React.FC<AdminMedicineCardProps> = ({
             <button
               type="button"
               onClick={(e) => handleCopyName(medicine.name, e)}
-              className={`py-2 px-2.5 rounded-xl text-center font-bold text-xs transition-all cursor-pointer flex items-center justify-center gap-1 border shrink-0 ${
+              className={`py-2 px-2.5 rounded-xl text-center font-bold text-xs transition-all cursor-pointer flex items-center justify-center gap-1 shrink-0 shadow-2xs ${
                 copied
-                  ? 'bg-emerald-600 text-white border-emerald-600'
-                  : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-300'
+                  ? 'bg-emerald-600 text-white'
+                  : 'bg-teal-600 hover:bg-teal-700 text-white'
               }`}
               title="نسخ اسم الدواء للبحث عن الصور وإضافتها بسهولة 📋"
             >
@@ -405,7 +405,7 @@ export const AdminMedicineCard: React.FC<AdminMedicineCardProps> = ({
                 </>
               ) : (
                 <>
-                  <Copy className="w-3.5 h-3.5 text-emerald-700" />
+                  <Copy className="w-3.5 h-3.5 text-white" />
                   <span>نسخ الاسم</span>
                 </>
               )}
@@ -415,7 +415,7 @@ export const AdminMedicineCard: React.FC<AdminMedicineCardProps> = ({
               <button
                 type="button"
                 onClick={() => onDelete(medicine)}
-                className="p-2 rounded-xl text-rose-600 hover:bg-rose-50 border border-rose-200 transition-colors cursor-pointer shrink-0"
+                className="p-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white transition-colors cursor-pointer shrink-0 shadow-2xs"
                 title="حذف هذا الصنف من المخزون"
               >
                 <Trash2 className="w-4 h-4" />
@@ -428,10 +428,10 @@ export const AdminMedicineCard: React.FC<AdminMedicineCardProps> = ({
             <button
               type="button"
               onClick={() => onViewAlternatives(medicine)}
-              className="w-full mt-2 py-1.5 px-2 rounded-xl text-center font-bold text-[11px] bg-gradient-to-r from-blue-50 to-indigo-50 hover:from-blue-100 hover:to-indigo-100 text-[#0755b8] border border-blue-200 transition-colors cursor-pointer flex items-center justify-center gap-1.5 shadow-2xs"
+              className="w-full mt-2 py-2 px-2 rounded-xl text-center font-bold text-[11px] bg-indigo-600 hover:bg-indigo-700 text-white transition-colors cursor-pointer flex items-center justify-center gap-1.5 shadow-xs"
               title="عرض البدائل المتوفرة في المخزون بنفس المادة الفعالة"
             >
-              <ArrowLeftRight className="w-3.5 h-3.5 text-[#f20c69]" />
+              <ArrowLeftRight className="w-3.5 h-3.5 text-amber-300" />
               <span>فحص البدائل والمثائل المتوفرة بالمخزون 🔄</span>
             </button>
           )}

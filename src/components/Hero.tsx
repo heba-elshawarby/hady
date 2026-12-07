@@ -150,7 +150,7 @@ export const Hero: React.FC<HeroProps> = ({
               <button
                 type="button"
                 onClick={onOpenPrescription}
-                className="w-full sm:w-auto bg-white hover:bg-emerald-50 text-[#096b4f] active:scale-95 font-bold text-xs sm:text-sm px-4 py-2 rounded-xl shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
+                className="w-full sm:w-auto bg-amber-400 hover:bg-amber-300 text-gray-950 active:scale-95 font-black text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-md transition-all cursor-pointer flex items-center justify-center gap-1.5 shrink-0 border border-amber-300"
               >
                 <Camera className="w-4 h-4" />
                 <span>ارفع الروشتة</span>
@@ -164,17 +164,17 @@ export const Hero: React.FC<HeroProps> = ({
               <button
                 type="button"
                 onClick={onOpenRequestMissing}
-                className="w-full sm:w-auto bg-white hover:bg-slate-50 border border-slate-200/90 text-slate-700 hover:text-[#0755b8] text-xs font-bold py-2 px-4 rounded-xl shadow-2xs transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full sm:w-auto bg-amber-50 hover:bg-amber-100 border-2 border-amber-400 text-amber-950 text-xs font-black py-2 px-4 rounded-xl shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
-                <Bell className="w-3.5 h-3.5 text-amber-500" />
+                <Bell className="w-3.5 h-3.5 text-amber-700" />
                 <span>دواؤك غير متوفر؟ اضغط هنا لطلب توفيره وسنتواصل معك</span>
               </button>
             </div>
           )}
 
           {/* Quick Common Symptoms Checkbox-style Pills */}
-          <div className="flex items-center gap-1.5 flex-wrap text-xs text-slate-600 mb-3 justify-center sm:justify-start">
-            <span className="font-bold text-slate-500 ml-1">أعراض شائعة:</span>
+          <div className="flex items-center gap-1.5 flex-wrap text-xs text-slate-700 mb-3 justify-center sm:justify-start">
+            <span className="font-bold text-slate-600 ml-1">أعراض شائعة:</span>
             {[
               { label: 'خافض حرارة', query: 'خافض حراره' },
               { label: 'مسكن للصداع', query: 'دوا للصداع' },
@@ -190,9 +190,8 @@ export const Hero: React.FC<HeroProps> = ({
                   onSearchChange(item.query);
                   onSearchSubmit();
                 }}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-[#0755b8] hover:text-[#0755b8] font-medium text-[11px] transition-all cursor-pointer shadow-2xs"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#e8f2ff] hover:bg-[#0755b8] text-[#0755b8] hover:text-white border border-[#96c0f6] font-bold text-[11px] transition-all cursor-pointer shadow-2xs"
               >
-                <span className="w-2.5 h-2.5 border border-slate-300 rounded-xs flex items-center justify-center text-[8px] text-transparent hover:text-[#0755b8]">✓</span>
                 <span>{item.label}</span>
               </button>
             ))}

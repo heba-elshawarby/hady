@@ -325,7 +325,7 @@ export const BulkImagesActiveEditor: React.FC<BulkImagesActiveEditorProps> = ({
               <button
                 type="button"
                 onClick={onBackToInventory}
-                className="flex items-center gap-1.5 bg-gray-100 hover:bg-gray-200 text-gray-800 px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="flex items-center gap-1.5 bg-slate-700 hover:bg-slate-800 text-white px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 shadow-xs"
               >
                 <ArrowRight className="w-4 h-4" />
                 <span>العودة لإدارة المخزون</span>
@@ -396,7 +396,7 @@ export const BulkImagesActiveEditor: React.FC<BulkImagesActiveEditorProps> = ({
           </div>
 
           {/* Completion Filter Tabs */}
-          <div className="flex items-center gap-1 bg-gray-100 p-1 rounded-xl text-xs font-bold flex-wrap">
+          <div className="flex items-center gap-1.5 bg-slate-200 p-1 rounded-xl text-xs font-bold flex-wrap">
             <button
               type="button"
               onClick={() => {
@@ -404,7 +404,7 @@ export const BulkImagesActiveEditor: React.FC<BulkImagesActiveEditorProps> = ({
                 setCurrentPage(1);
               }}
               className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                statusFilter === 'all' ? 'bg-white text-[#0755b8] shadow-2xs' : 'text-gray-600 hover:text-gray-900'
+                statusFilter === 'all' ? 'bg-[#0755b8] text-white shadow-sm' : 'bg-slate-700 text-white hover:bg-slate-800'
               }`}
             >
               الكل (<span className="tabular-nums">{stats.total}</span>)
@@ -417,8 +417,8 @@ export const BulkImagesActiveEditor: React.FC<BulkImagesActiveEditorProps> = ({
               }}
               className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 statusFilter === 'missing_img'
-                  ? 'bg-white text-amber-700 shadow-2xs'
-                  : 'text-gray-600 hover:text-gray-900'
+                  ? 'bg-amber-600 text-white shadow-sm'
+                  : 'bg-amber-100 text-amber-950 border border-amber-300 hover:bg-amber-600 hover:text-white'
               }`}
             >
               بدون صورة (<span className="tabular-nums">{stats.withoutImg}</span>)
@@ -431,8 +431,8 @@ export const BulkImagesActiveEditor: React.FC<BulkImagesActiveEditorProps> = ({
               }}
               className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 statusFilter === 'missing_active'
-                  ? 'bg-white text-rose-700 shadow-2xs'
-                  : 'text-gray-600 hover:text-gray-900'
+                  ? 'bg-rose-600 text-white shadow-sm'
+                  : 'bg-rose-100 text-rose-950 border border-rose-300 hover:bg-rose-600 hover:text-white'
               }`}
             >
               بدون مادة فعالة (<span className="tabular-nums">{stats.withoutActive}</span>)
@@ -445,8 +445,8 @@ export const BulkImagesActiveEditor: React.FC<BulkImagesActiveEditorProps> = ({
               }}
               className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 statusFilter === 'missing_any'
-                  ? 'bg-white text-[#102a43] shadow-2xs'
-                  : 'text-gray-600 hover:text-gray-900'
+                  ? 'bg-[#102a43] text-white shadow-sm'
+                  : 'bg-indigo-100 text-indigo-950 border border-indigo-300 hover:bg-[#102a43] hover:text-white'
               }`}
             >
               تحتاج إكمال (<span className="tabular-nums">{stats.withoutAny}</span>)
@@ -454,7 +454,7 @@ export const BulkImagesActiveEditor: React.FC<BulkImagesActiveEditorProps> = ({
           </div>
 
           {/* Department Filter */}
-          <div className="flex items-center gap-1 bg-blue-50/80 p-1 rounded-xl text-xs font-bold border border-blue-100 flex-wrap">
+          <div className="flex items-center gap-1.5 bg-blue-100/80 p-1 rounded-xl text-xs font-bold border border-blue-200 flex-wrap">
             {[
               { id: 'all', label: 'كل الأقسام' },
               { id: 'medicines', label: 'الأدوية' },
@@ -469,7 +469,9 @@ export const BulkImagesActiveEditor: React.FC<BulkImagesActiveEditorProps> = ({
                   setCurrentPage(1);
                 }}
                 className={`px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  deptFilter === d.id ? 'bg-[#0755b8] text-white shadow-2xs' : 'text-[#15345b] hover:bg-white'
+                  deptFilter === d.id
+                    ? 'bg-[#0755b8] text-white shadow-sm'
+                    : 'bg-[#e6f0ff] text-[#0b3b75] border border-blue-300 hover:bg-[#0755b8] hover:text-white'
                 }`}
               >
                 {d.label}
@@ -666,10 +668,10 @@ export const BulkImagesActiveEditor: React.FC<BulkImagesActiveEditorProps> = ({
                         <button
                           type="button"
                           onClick={() => handleCopyName(med)}
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded-md border transition-colors cursor-pointer flex items-center gap-1 whitespace-nowrap shrink-0 ${
+                          className={`text-[10px] font-bold px-2.5 py-1 rounded-md transition-colors cursor-pointer flex items-center gap-1 whitespace-nowrap shrink-0 shadow-2xs ${
                             isCopied
-                              ? 'bg-emerald-600 text-white border-emerald-600'
-                              : 'bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200'
+                              ? 'bg-emerald-600 text-white'
+                              : 'bg-teal-600 hover:bg-teal-700 text-white'
                           }`}
                         >
                           {isCopied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
@@ -679,7 +681,7 @@ export const BulkImagesActiveEditor: React.FC<BulkImagesActiveEditorProps> = ({
                           href={getGoogleImagesUrl(med.nameAr || med.name)}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-[10px] font-bold px-2 py-0.5 rounded-md border border-blue-200 bg-blue-50 hover:bg-blue-100 text-[#0755b8] flex items-center gap-1 whitespace-nowrap shrink-0"
+                          className="text-[10px] font-bold px-2.5 py-1 rounded-md bg-sky-600 hover:bg-sky-700 text-white flex items-center gap-1 whitespace-nowrap shrink-0 shadow-2xs"
                         >
                           <span>صور Google</span>
                           <ExternalLink className="w-2.5 h-2.5" />
@@ -730,7 +732,7 @@ export const BulkImagesActiveEditor: React.FC<BulkImagesActiveEditorProps> = ({
                           type="button"
                           onClick={() => fileInputRefs.current[key]?.click()}
                           title="رفع صورة من الجهاز"
-                          className="p-2.5 rounded-xl border border-gray-200 bg-gray-50 hover:bg-blue-50 hover:border-blue-200 text-[#0755b8] transition-colors cursor-pointer shrink-0"
+                          className="p-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white transition-colors cursor-pointer shrink-0 shadow-2xs"
                         >
                           <Upload className="w-4 h-4" />
                         </button>
@@ -769,12 +771,12 @@ export const BulkImagesActiveEditor: React.FC<BulkImagesActiveEditorProps> = ({
                       type="button"
                       disabled={isReadOnly || isSaving}
                       onClick={() => handleSaveRow(med)}
-                      className={`w-full lg:w-auto px-4 py-2.5 rounded-xl text-xs font-black transition-colors cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 min-h-[40px] ${
+                      className={`w-full lg:w-auto px-4 py-2.5 rounded-xl text-xs font-black transition-colors cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 min-h-[40px] shadow-sm ${
                         isJustSaved
                           ? 'bg-emerald-600 text-white'
                           : isDirty
-                          ? 'bg-[#0755b8] hover:bg-[#06479b] text-white shadow-sm'
-                          : 'bg-blue-50 hover:bg-[#0755b8] text-[#0755b8] hover:text-white border border-blue-200'
+                          ? 'bg-[#f20c69] hover:bg-[#d8085b] text-white'
+                          : 'bg-[#0755b8] hover:bg-[#06479b] text-white'
                       } disabled:opacity-50`}
                       title="حفظ رابط الصورة والمادة الفعالة لهذا الصنف"
                     >

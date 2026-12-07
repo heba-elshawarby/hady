@@ -592,14 +592,14 @@ export const App: React.FC = () => {
                 onClick={() => setSelectedCategory('all')}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
                   selectedCategory === 'all'
-                    ? 'bg-[#0755b8] text-white shadow-2xs'
-                    : 'bg-white border border-[#dbe8f8] text-gray-700 hover:bg-[#f0f6ff]'
+                    ? 'bg-[#f20c69] text-white shadow-sm'
+                    : 'bg-[#e3effd] border border-[#96c0f6] text-[#0b3b75] hover:bg-[#0755b8] hover:text-white'
                 }`}
               >
                 <span>الكل</span>
                 <span
                   className={`text-[10px] px-1.5 py-0.2 rounded-full ${
-                    selectedCategory === 'all' ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-600'
+                    selectedCategory === 'all' ? 'bg-white/25 text-white' : 'bg-[#0755b8] text-white'
                   }`}
                 >
                   {selectedDept === 'medicines'
@@ -626,8 +626,8 @@ export const App: React.FC = () => {
                     onClick={() => setSelectedCategory(cat.id)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
                       isSelected
-                        ? 'bg-[#0755b8] text-white shadow-2xs scale-102'
-                        : 'bg-white border border-[#dbe8f8] text-gray-700 hover:bg-[#f0f6ff]'
+                        ? 'bg-[#f20c69] text-white shadow-sm scale-102'
+                        : 'bg-[#e3effd] border border-[#96c0f6] text-[#0b3b75] hover:bg-[#0755b8] hover:text-white'
                     }`}
                   >
                     <span>{cat.icon}</span>
@@ -635,7 +635,7 @@ export const App: React.FC = () => {
                     {count > 0 && (
                       <span
                         className={`text-[10px] px-1.5 py-0.2 rounded-full ${
-                          isSelected ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-600'
+                          isSelected ? 'bg-white/25 text-white' : 'bg-[#0755b8] text-white'
                         }`}
                       >
                         {count}
@@ -742,10 +742,10 @@ export const App: React.FC = () => {
                             setMissingMedicinePrefill(searchQuery || '');
                             setIsRequestMissingModalOpen(true);
                           }}
-                          className="text-xs font-bold text-gray-700 hover:text-rose-700 bg-white hover:bg-rose-50 border border-gray-300 hover:border-rose-200 px-4 py-2.5 rounded-xl transition-all shadow-2xs cursor-pointer flex-shrink-0 flex items-center gap-1.5"
+                          className="text-xs font-black text-white bg-[#f20c69] hover:bg-[#d8085b] px-4 py-2.5 rounded-xl transition-all shadow-sm cursor-pointer flex-shrink-0 flex items-center gap-1.5"
                           title="طلب توفير هذا الصنف خصيصاً"
                         >
-                          <Bell className="w-3.5 h-3.5 text-rose-600" />
+                          <Bell className="w-3.5 h-3.5 text-white" />
                           <span>طلب توفير "{searchQuery}" الأصلي</span>
                         </button>
                       </div>
@@ -1017,18 +1017,18 @@ export const App: React.FC = () => {
             <div className="font-bold">⌕ توصيل سريع ومتابعة</div>
             <div className="opacity-80 text-xs mt-1">استلام الطلب والتوصيل للباب</div>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3 flex-wrap justify-center">
             <button
               type="button"
               onClick={() => setShowLinksModal(true)}
-              className="opacity-80 hover:opacity-100 flex items-center gap-1 transition-opacity cursor-pointer text-xs underline"
+              className="bg-[#053f8a] hover:bg-[#04326e] border border-blue-300/40 text-white px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 transition-all cursor-pointer text-xs font-bold shadow-xs"
             >
               <span>🔗 روابط ومشاركة التطبيق</span>
             </button>
             <button
               type="button"
               onClick={() => setShowAdminPinModal(true)}
-              className="opacity-70 hover:opacity-100 flex items-center gap-1 transition-opacity cursor-pointer text-xs"
+              className="bg-amber-400 hover:bg-amber-300 text-gray-950 px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 transition-all cursor-pointer text-xs font-black shadow-xs"
               title="دخول الطاقم الداخلي"
             >
               <Lock className="w-3.5 h-3.5" />

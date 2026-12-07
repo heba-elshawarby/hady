@@ -723,9 +723,9 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({
           <button
             type="button"
             onClick={() => setShowDeduplicateModal(true)}
-            className="bg-white hover:bg-amber-50 text-gray-950 font-black text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-lg transition-transform active:scale-95 cursor-pointer flex items-center gap-2 border-2 border-amber-200 flex-shrink-0"
+            className="bg-amber-300 hover:bg-amber-200 text-gray-950 font-black text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-lg transition-transform active:scale-95 cursor-pointer flex items-center gap-2 border-2 border-amber-100 flex-shrink-0"
           >
-            <Trash2 className="w-4 h-4 text-rose-600" />
+            <Trash2 className="w-4 h-4 text-rose-700" />
             <span>فحص وحذف المكررات الآن ({duplicateCount}) 🧹</span>
           </button>
         </div>
@@ -749,41 +749,41 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
+            {/* Dedicated Quick Bulk Images & Active Ingredients Page Button */}
+            {onOpenBulkImagesActive && (
+              <button
+                type="button"
+                onClick={onOpenBulkImagesActive}
+                className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-black text-xs sm:text-sm shadow-md transition-all cursor-pointer active:scale-95 bg-[#0755b8] hover:bg-[#06479b] text-white whitespace-nowrap shrink-0"
+                title="فتح صفحة مستقلة لعرض كل الأدوية وبجانبها رابط الصورة والمادة الفعالة وزرار الحفظ"
+              >
+                <ImageIcon className="w-4 h-4" />
+                <span>صفحة روابط الصور والمادة الفعالة</span>
+              </button>
+            )}
+
             {/* Cloud Sync Button (Always Available) */}
             <button
               type="button"
               onClick={handleSyncCloud}
               disabled={isSyncingCloud}
-              className="flex items-center gap-1.5 bg-blue-50 hover:bg-blue-100 text-[#0755b8] border border-blue-200 px-3.5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer disabled:opacity-50 active:scale-95 shadow-2xs"
+              className="flex items-center gap-1.5 bg-sky-600 hover:bg-sky-700 text-white px-3.5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer disabled:opacity-50 active:scale-95 shadow-sm"
               title="سحب وتحديث جميع بيانات الأدوية والمواد الفعالة من قاعدة البيانات السحابية"
             >
-              <RefreshCw className={`w-4 h-4 text-[#0755b8] ${isSyncingCloud ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-4 h-4 text-white ${isSyncingCloud ? 'animate-spin' : ''}`} />
               <span>{isSyncingCloud ? 'جاري التحديث...' : 'مزامنة السحابة 🔄'}</span>
             </button>
 
             {!isReadOnly ? (
               <>
-                {/* Dedicated Quick Bulk Images & Active Ingredients Page Button */}
-                {onOpenBulkImagesActive && (
-                  <button
-                    type="button"
-                    onClick={onOpenBulkImagesActive}
-                    className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-black text-xs sm:text-sm shadow-md transition-all cursor-pointer active:scale-95 bg-[#0755b8] hover:bg-[#06479b] text-white whitespace-nowrap shrink-0"
-                    title="فتح صفحة مستقلة لعرض كل الأدوية وبجانبها رابط الصورة والمادة الفعالة وزرار الحفظ"
-                  >
-                    <ImageIcon className="w-4 h-4" />
-                    <span>صفحة روابط الصور والمادة الفعالة</span>
-                  </button>
-                )}
-
                 {/* Auto Classify & Route All Items Button */}
                 <button
                   type="button"
                   onClick={handleAutoClassifyAll}
-                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm shadow-2xs transition-all cursor-pointer active:scale-95 border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 whitespace-nowrap shrink-0"
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm shadow-sm transition-all cursor-pointer active:scale-95 bg-teal-600 hover:bg-teal-700 text-white whitespace-nowrap shrink-0"
                   title="توجيه جميع الأدوية تلقائياً لأقسامها الصحيحة (مثل أدوية شراب، مضادات حيوية، مستحضرات...)"
                 >
-                  <Layers className="w-4 h-4 text-emerald-700" />
+                  <Layers className="w-4 h-4 text-white" />
                   <span>توجيه الأقسام تلقائياً</span>
                 </button>
 
@@ -823,11 +823,11 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({
                   className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-black text-xs sm:text-sm shadow-md transition-all cursor-pointer active:scale-95 border-2 ${
                     duplicateCount > 0
                       ? 'border-amber-400 bg-gradient-to-r from-amber-600 via-orange-600 to-red-600 text-white animate-pulse'
-                      : 'border-purple-300 bg-purple-50 hover:bg-purple-100 text-purple-800'
+                      : 'border-purple-500 bg-purple-600 hover:bg-purple-700 text-white'
                   }`}
                   title="كشف الأصناف المكررة بالاسم أو الباركود وحذفها ودمج كمياتها"
                 >
-                  <Layers className={`w-5 h-5 ${duplicateCount > 0 ? 'text-yellow-200' : 'text-purple-600'}`} />
+                  <Layers className="w-5 h-5 text-white" />
                   <span>
                     {duplicateCount > 0
                       ? `حذف المكررات (${duplicateCount}) 🧹`
@@ -862,17 +862,17 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({
                   <button
                     type="button"
                     onClick={handleDeleteAllOutOfStock}
-                    className="flex items-center gap-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer"
+                    className="flex items-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-white px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-sm"
                     title="حذف جميع الأصناف غير المتوفرة (الكمية 0)"
                   >
-                    <Trash2 className="w-4 h-4 text-rose-600" />
+                    <Trash2 className="w-4 h-4 text-white" />
                     <span>حذف غير المتوفر ({outOfStockItems.length})</span>
                   </button>
                 )}
                 <button
                   type="button"
                   onClick={handleResetToDefault}
-                  className="flex items-center gap-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer"
+                  className="flex items-center gap-1.5 bg-slate-700 hover:bg-slate-800 text-white px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-sm"
                   title="استعادة البيانات الأصلية"
                 >
                   <RefreshCw className="w-4 h-4" />
@@ -900,7 +900,7 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({
               <button
                 type="button"
                 onClick={onPreviewCustomerStore}
-                className="flex items-center gap-1.5 bg-[#0755b8]/10 hover:bg-[#0755b8]/20 text-[#0755b8] border border-[#0755b8]/20 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer"
+                className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer shadow-sm"
                 title="معاينة ظهور الأدوية في واجهة العملاء"
               >
                 <Eye className="w-4 h-4" />
@@ -942,9 +942,9 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({
                 e.stopPropagation();
                 setShowExcelModal(true);
               }}
-              className="bg-white hover:bg-emerald-50 text-emerald-800 font-black text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-md transition-transform active:scale-95 flex items-center gap-2 flex-shrink-0 border-2 border-emerald-200"
+              className="bg-amber-400 hover:bg-amber-300 text-gray-950 font-black text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-md transition-transform active:scale-95 flex items-center gap-2 flex-shrink-0 border-2 border-amber-200 cursor-pointer"
             >
-              <Upload className="w-4 h-4 text-emerald-600" />
+              <Upload className="w-4 h-4 text-gray-950" />
               <span>اضغط هنا لرفع ملف الإكسيل 📁</span>
             </button>
           </div>
@@ -983,12 +983,12 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({
 
           <div className="flex items-center gap-2 flex-wrap">
             {/* Department Filter Pills */}
-            <div className="flex items-center gap-1 bg-blue-50/80 p-1 rounded-xl text-xs font-bold border border-blue-100 flex-wrap">
+            <div className="flex items-center gap-1.5 bg-blue-100/70 p-1 rounded-xl text-xs font-bold border border-blue-200 flex-wrap">
               <button
                 type="button"
                 onClick={() => setDeptFilter('all')}
                 className={`px-2.5 sm:px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
-                  deptFilter === 'all' ? 'bg-[#0755b8] text-white shadow-2xs' : 'text-[#0755b8] hover:bg-white'
+                  deptFilter === 'all' ? 'bg-[#0755b8] text-white shadow-sm' : 'bg-[#e6f0ff] text-[#0b3b75] border border-blue-300 hover:bg-[#0755b8] hover:text-white'
                 }`}
               >
                 🌟 كل الأقسام
@@ -997,7 +997,7 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({
                 type="button"
                 onClick={() => setDeptFilter('medicines')}
                 className={`px-2.5 sm:px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
-                  deptFilter === 'medicines' ? 'bg-[#0755b8] text-white shadow-2xs' : 'text-gray-700 hover:bg-white'
+                  deptFilter === 'medicines' ? 'bg-[#0755b8] text-white shadow-sm' : 'bg-[#e6f0ff] text-[#0b3b75] border border-blue-300 hover:bg-[#0755b8] hover:text-white'
                 }`}
               >
                 💊 قسم الأدوية
@@ -1006,7 +1006,7 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({
                 type="button"
                 onClick={() => setDeptFilter('cosmetics')}
                 className={`px-2.5 sm:px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
-                  deptFilter === 'cosmetics' ? 'bg-[#db2777] text-white shadow-2xs' : 'text-gray-700 hover:bg-white'
+                  deptFilter === 'cosmetics' ? 'bg-[#db2777] text-white shadow-sm' : 'bg-pink-100 text-pink-900 border border-pink-300 hover:bg-[#db2777] hover:text-white'
                 }`}
               >
                 🧴 قسم المستحضرات
@@ -1015,19 +1015,19 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({
                 type="button"
                 onClick={() => setDeptFilter('mens')}
                 className={`px-2.5 sm:px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
-                  deptFilter === 'mens' ? 'bg-[#1e3a8a] text-white shadow-2xs' : 'text-gray-700 hover:bg-white'
+                  deptFilter === 'mens' ? 'bg-[#1e3a8a] text-white shadow-sm' : 'bg-indigo-100 text-indigo-900 border border-indigo-300 hover:bg-[#1e3a8a] hover:text-white'
                 }`}
               >
                 ⚡ صحة وحيوية الرجل
               </button>
             </div>
 
-            <div className="flex items-center gap-1.5 bg-gray-100 p-1 rounded-xl text-xs font-bold">
+            <div className="flex items-center gap-1.5 bg-slate-200 p-1 rounded-xl text-xs font-bold">
               <button
                 type="button"
                 onClick={() => setStockFilter('all')}
                 className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
-                  stockFilter === 'all' ? 'bg-white text-[#0755b8] shadow-2xs' : 'text-gray-600'
+                  stockFilter === 'all' ? 'bg-[#0755b8] text-white shadow-sm' : 'bg-slate-600 text-white hover:bg-slate-700'
                 }`}
               >
                 الكل
@@ -1036,7 +1036,7 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({
                 type="button"
                 onClick={() => setStockFilter('instock')}
                 className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
-                  stockFilter === 'instock' ? 'bg-white text-[#16845d] shadow-2xs' : 'text-gray-600'
+                  stockFilter === 'instock' ? 'bg-[#16845d] text-white shadow-sm' : 'bg-emerald-100 text-emerald-900 border border-emerald-300 hover:bg-[#16845d] hover:text-white'
                 }`}
               >
                 ✅ المتوفر فقط
@@ -1045,7 +1045,7 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({
                 type="button"
                 onClick={() => setStockFilter('outstock')}
                 className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
-                  stockFilter === 'outstock' ? 'bg-white text-[#b42318] shadow-2xs' : 'text-gray-600'
+                  stockFilter === 'outstock' ? 'bg-[#b42318] text-white shadow-sm' : 'bg-rose-100 text-rose-900 border border-rose-300 hover:bg-[#b42318] hover:text-white'
                 }`}
               >
                 ❌ المنتهي فقط
@@ -1053,14 +1053,14 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({
             </div>
 
             {/* View Mode Toggle (Customer Storefront Cards [Default] vs Table) */}
-            <div className="flex items-center gap-1 bg-gradient-to-r from-blue-50 to-indigo-50 p-1 rounded-xl text-xs font-bold border border-blue-200 shadow-2xs">
+            <div className="flex items-center gap-1 bg-blue-100/80 p-1 rounded-xl text-xs font-bold border border-blue-200 shadow-2xs">
               <button
                 type="button"
                 onClick={() => setViewMode('grid')}
                 className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
                   viewMode === 'grid'
                     ? 'bg-[#0755b8] text-white shadow-xs font-black'
-                    : 'text-[#0755b8] hover:bg-white/80'
+                    : 'bg-[#e6f0ff] text-[#0755b8] border border-blue-300 hover:bg-[#0755b8] hover:text-white'
                 }`}
                 title="عرض المخزون في كروت متجر مطابقة تماماً لواجهة العميل مع تعديل مباشر للصورة والاسم"
               >
@@ -1073,7 +1073,7 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({
                 className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
                   viewMode === 'table'
                     ? 'bg-[#0755b8] text-white shadow-xs font-black'
-                    : 'text-gray-600 hover:bg-white/80'
+                    : 'bg-[#e6f0ff] text-[#0755b8] border border-blue-300 hover:bg-[#0755b8] hover:text-white'
                 }`}
                 title="التبديل إلى الجدول المحاسبي السريع"
               >
@@ -1910,7 +1910,7 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({
                               <button
                                 type="button"
                                 onClick={() => setSelectedMedicineForEdit(med)}
-                                className="p-1.5 rounded-lg text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-colors cursor-pointer"
+                                className="p-1.5 rounded-lg text-white bg-emerald-600 hover:bg-emerald-700 transition-colors cursor-pointer shadow-2xs"
                                 title="تعديل الصورة والبيانات بالكامل 📷"
                               >
                                 <Camera className="w-3.5 h-3.5" />
@@ -1919,10 +1919,10 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({
                               <button
                                 type="button"
                                 onClick={(e) => handleCopyMedicineName(name, med.id, e)}
-                                className={`p-1.5 rounded-lg border transition-all cursor-pointer ${
+                                className={`p-1.5 rounded-lg transition-all cursor-pointer shadow-2xs ${
                                   copiedMedId === String(med.id)
-                                    ? 'bg-emerald-600 text-white border-emerald-600'
-                                    : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-300'
+                                    ? 'bg-emerald-600 text-white'
+                                    : 'bg-teal-600 hover:bg-teal-700 text-white'
                                 }`}
                                 title="نسخ اسم هذا الدواء للبحث عن الصور وإضافتها 📋"
                               >
@@ -1936,7 +1936,7 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({
                               <button
                                 type="button"
                                 onClick={() => setSelectedMedicineForAlternatives(med)}
-                                className="p-1.5 rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 text-[#0755b8] transition-colors cursor-pointer"
+                                className="p-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition-colors cursor-pointer shadow-2xs"
                                 title="عرض وفحص البدائل المتوفرة بالمخزون بنفس المادة الفعالة 🔄"
                               >
                                 <Layers className="w-3.5 h-3.5" />
@@ -1948,7 +1948,7 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({
                                 className={`p-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                                   isModified
                                     ? 'bg-[#0755b8] hover:bg-[#06479b] text-white shadow-sm'
-                                    : 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                                    : 'bg-slate-600 text-white opacity-60 cursor-not-allowed'
                                 }`}
                                 title="حفظ التعديلات السريعة للسطر"
                               >
@@ -1957,7 +1957,7 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({
                               <button
                                 type="button"
                                 onClick={() => handleDeleteRow(med)}
-                                className="p-1.5 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                                className="p-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white transition-colors cursor-pointer shadow-2xs"
                                 title="حذف الصنف"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />

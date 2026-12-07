@@ -152,7 +152,7 @@ export const AdminOrdersManager: React.FC<AdminOrdersManagerProps> = ({
             <button
               type="button"
               onClick={onRefresh}
-              className="bg-[#f0f6ff] hover:bg-[#e1eeff] text-[#0755b8] border border-[#dbeaff] px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
+              className="bg-[#0755b8] hover:bg-[#06479b] text-white px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shadow-xs"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>تحديث الطلبات</span>
@@ -182,11 +182,11 @@ export const AdminOrdersManager: React.FC<AdminOrdersManagerProps> = ({
               className={`px-3.5 py-2 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 ${
                 dateFilterMode === 'today'
                   ? 'bg-[#0755b8] text-white shadow-md'
-                  : 'bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200'
+                  : 'bg-slate-700 hover:bg-slate-800 text-white'
               }`}
             >
               <span>📅 طلبات اليوم ({todayStr})</span>
-              {dateFilterMode === 'today' && <span className="bg-white/20 text-white text-[10px] px-1.5 py-0.2 rounded-full font-mono">الافتراضي</span>}
+              {dateFilterMode === 'today' && <span className="bg-amber-400 text-gray-950 text-[10px] px-1.5 py-0.2 rounded-full font-mono">الافتراضي</span>}
             </button>
 
             <button
@@ -195,7 +195,7 @@ export const AdminOrdersManager: React.FC<AdminOrdersManagerProps> = ({
               className={`px-3.5 py-2 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 ${
                 dateFilterMode === 'yesterday'
                   ? 'bg-[#0755b8] text-white shadow-md'
-                  : 'bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200'
+                  : 'bg-slate-700 hover:bg-slate-800 text-white'
               }`}
             >
               <span>⏮️ طلبات أمس ({yesterdayStr})</span>
@@ -207,7 +207,7 @@ export const AdminOrdersManager: React.FC<AdminOrdersManagerProps> = ({
               className={`px-3.5 py-2 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 ${
                 dateFilterMode === 'all'
                   ? 'bg-[#0755b8] text-white shadow-md'
-                  : 'bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200'
+                  : 'bg-slate-700 hover:bg-slate-800 text-white'
               }`}
             >
               <span>📆 كل الأيام (كامل السجل)</span>
@@ -275,10 +275,10 @@ export const AdminOrdersManager: React.FC<AdminOrdersManagerProps> = ({
               key={tab.id}
               type="button"
               onClick={() => setFilterStatus(tab.id)}
-              className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
                 filterStatus === tab.id
-                  ? 'bg-[#0755b8] text-white shadow-xs'
-                  : 'bg-white border border-[#dbe8f8] text-[#0755b8] hover:bg-[#f5f9ff]'
+                  ? 'bg-[#f20c69] text-white shadow-sm'
+                  : 'bg-[#e3effd] border border-[#96c0f6] text-[#0b3b75] hover:bg-[#0755b8] hover:text-white'
               }`}
             >
               {tab.label}

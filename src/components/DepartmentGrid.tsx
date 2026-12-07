@@ -151,18 +151,18 @@ export const DepartmentGrid: React.FC<DepartmentGridProps> = ({
                 />
               </div>
 
-              {/* Pill Button Label */}
+              {/* Department Button Label */}
               <button
                 type="button"
-                className={`w-full py-2 px-2.5 rounded-xl text-center font-bold text-xs sm:text-sm transition-all duration-150 cursor-pointer flex items-center justify-center gap-1.5 ${
+                className={`w-full py-2.5 px-2.5 rounded-xl text-center font-bold text-xs sm:text-sm transition-all duration-150 cursor-pointer flex items-center justify-center gap-1.5 shadow-xs ${
                   isSelected
-                    ? 'bg-[#0755b8] text-white shadow-xs'
-                    : 'bg-[#eef6ff] text-[#0755b8] group-hover:bg-[#0755b8] group-hover:text-white'
+                    ? 'bg-[#f20c69] text-white'
+                    : 'bg-[#0755b8] hover:bg-[#053f8a] text-white'
                 }`}
               >
                 <span>{card.name}</span>
                 {typeof count === 'number' && count > 0 && (
-                  <span className={`text-[11px] font-bold ${isSelected ? 'text-blue-100' : 'text-[#0755b8] group-hover:text-white'}`}>
+                  <span className="text-[11px] font-bold text-blue-100">
                     ({count})
                   </span>
                 )}
