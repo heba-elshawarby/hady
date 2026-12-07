@@ -80,6 +80,7 @@ export const LinksModal: React.FC<LinksModalProps> = ({
   
   const baseDomainUrl = useCustomDomain ? CUSTOM_DOMAIN : `${origin}${pathname}`;
   const customerUrl = `${baseDomainUrl}/`;
+  const installAppUrl = `${baseDomainUrl}/?install=app`;
   const adminUrl = `${baseDomainUrl}/#admin`;
   const deliveryUrl = `${baseDomainUrl}/#delivery`;
 
@@ -87,9 +88,9 @@ export const LinksModal: React.FC<LinksModalProps> = ({
   const appOfficialName = 'صيدلية د. هبه الشواربي';
   const appOfficialDescription = 'تطبيق صيدلية د. هبه الشواربي لطلب الأدوية ومستحضرات التجميل والروشتات مع خدمة التوصيل السريع للمنزل';
 
-  const promoMessage = `🌸 *صيدلية د. هبه الشواربي* 💊\nصحتك تهمنا! يسعدنا خدمتكم الآن وطلب جميع أدويتكم ومستلزماتكم مباشرة عبر تطبيقنا على الإنترنت والتوصيل لباب بيتك:\n🔗 ${customerUrl}\n\n• ابحث عن الأدوية المتوفرة وبدائلها\n• اطلب بسهولة وبدون انتظار\n• التوصيل سريع حتى باب المنزل 🛵`;
+  const promoMessage = `🌸 *صيدلية د. هبه الشواربي* 💊\nصحتك تهمنا! يسعدنا خدمتكم الآن وطلب جميع أدويتكم ومستلزماتكم مباشرة عبر تطبيقنا على الإنترنت والتوصيل لباب بيتك:\n🔗 ${installAppUrl}\n\n• ابحث عن الأدوية المتوفرة وبدائلها\n• اطلب بسهولة وبدون انتظار\n• التوصيل سريع حتى باب المنزل 🛵`;
 
-  const installShareMessage = `📲 *تثبيت تطبيق صيدلية د. هبه الشواربي على هاتفك* 💊\n\nللطلب السريع وتصفح الأدوية والعروض بنقرة واحدة من شاشة هاتفك مباشرة:\n1️⃣ افتح الرابط التالي على متصفح هاتفك:\n🔗 ${customerUrl}\n\n2️⃣ اضغط على الزر الأخضر في أعلى الصفحة:\n👉 *"📲 تثبيت التطبيق على الهاتف"*\n\n3️⃣ ستظهر أيقونة الصيدلية فوراً بجوار تطبيقاتك وتفتح كبرنامج كامل وسريع بدون شريط المتصفح! 🚀`;
+  const installShareMessage = `📲 *تثبيت تطبيق صيدلية د. هبه الشواربي على هاتفك* 💊\n\nللطلب السريع وتصفح الأدوية بنقرة واحدة (كتطبيق مستقل بدون شريط المتصفح):\n1️⃣ افتح رابط تثبيت التطبيق التالي على هاتفك:\n🔗 ${installAppUrl}\n\n2️⃣ اضغط على زر:\n👉 *"📲 تثبيت التطبيق الآن"* ليظهر التطبيق بأيقونة صيدلية هبه على شاشة هاتفك فوراً! 🚀`;
 
   const copyToClipboard = (text: string, type: 'customer' | 'admin' | 'delivery' | 'msg' | 'privacy' | 'name' | 'desc') => {
     navigator.clipboard.writeText(text);
@@ -127,7 +128,78 @@ export const LinksModal: React.FC<LinksModalProps> = ({
     window.open(url, '_blank');
   };
 
-  const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(customerUrl)}&margin=10`;
+  const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(installAppUrl)}&margin=12`;
+
+  const handleDownloadQrPoster = () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 900;
+    canvas.height = 1200;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    // White poster background
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Top blue-to-pink header gradient
+    const headerGrad = ctx.createLinearGradient(0, 0, canvas.width, 280);
+    headerGrad.addColorStop(0, '#0755b8');
+    headerGrad.addColorStop(0.65, '#0b3b75');
+    headerGrad.addColorStop(1, '#f20c69');
+    ctx.fillStyle = headerGrad;
+    ctx.fillRect(0, 0, canvas.width, 270);
+
+    // Header Title
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 48px sans-serif';
+    ctx.fillText('صيدلية د. هبه الشواربي', canvas.width / 2, 115);
+
+    ctx.fillStyle = '#fde68a';
+    ctx.font = 'bold 30px sans-serif';
+    ctx.fillText('امسح الكود بكاميرا هاتفك لتثبيت التطبيق', canvas.width / 2, 185);
+
+    ctx.fillStyle = '#dbeafe';
+    ctx.font = '24px sans-serif';
+    ctx.fillText('أندرويد & آيفون • يفتح كتطبيق مستقل بالكامل', canvas.width / 2, 235);
+
+    const qrImg = new Image();
+    qrImg.crossOrigin = 'anonymous';
+    qrImg.onload = () => {
+      // QR card border
+      ctx.strokeStyle = '#0755b8';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(190, 320, 520, 520);
+      ctx.drawImage(qrImg, 210, 340, 480, 480);
+
+      // Instructions below QR
+      ctx.fillStyle = '#0755b8';
+      ctx.font = 'bold 34px sans-serif';
+      ctx.fillText('📲 طريقة التثبيت في ثوانٍ:', canvas.width / 2, 920);
+
+      ctx.fillStyle = '#1e293b';
+      ctx.font = 'bold 26px sans-serif';
+      ctx.fillText('1. افتح كاميرا الهاتف ووجهها نحو الرمز بالأعلى', canvas.width / 2, 975);
+      ctx.fillText('2. اضغط على «تثبيت التطبيق الآن» لتنزيله على شاشتك', canvas.width / 2, 1025);
+
+      ctx.fillStyle = '#059669';
+      ctx.font = 'bold 28px sans-serif';
+      ctx.fillText('🌐 hebaelshawarby.com', canvas.width / 2, 1110);
+
+      const link = document.createElement('a');
+      link.download = 'QR-تطبيق-صيدلية-هبه-الشواربي.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    };
+    qrImg.onerror = () => {
+      const link = document.createElement('a');
+      link.href = qrCodeUrl;
+      link.download = 'QR-تطبيق-صيدلية-هبه-الشواربي.png';
+      link.target = '_blank';
+      link.click();
+    };
+    qrImg.src = qrCodeUrl;
+  };
 
   const handleDownloadShortcut = () => {
     try {
@@ -207,9 +279,10 @@ export const LinksModal: React.FC<LinksModalProps> = ({
             onClick={() => setActiveTab('domain')}
             className={`py-2 px-1 rounded-xl transition-all cursor-pointer truncate ${
               activeTab === 'domain'
-                ? 'bg-gradient-to-r from-blue-700 to-indigo-700 text-white shadow-2xs font-black'
-                : 'text-gray-700 hover:text-[#0755b8]'
+                ? 'bg-[#1d4ed8] text-white shadow-2xs font-black'
+                : 'text-[#334155] hover:text-[#0755b8]'
             }`}
+            style={activeTab === 'domain' ? { backgroundColor: '#1d4ed8', color: '#ffffff' } : undefined}
           >
             🌐 دومين الصيدلية
           </button>
@@ -219,7 +292,7 @@ export const LinksModal: React.FC<LinksModalProps> = ({
             className={`py-2 px-1 rounded-xl transition-all cursor-pointer truncate ${
               activeTab === 'links'
                 ? 'bg-white text-[#0755b8] shadow-2xs'
-                : 'text-gray-600 hover:text-gray-900'
+                : 'text-[#334155] hover:text-[#0f172a]'
             }`}
           >
             🔗 الروابط والمشاركة
@@ -230,10 +303,10 @@ export const LinksModal: React.FC<LinksModalProps> = ({
             className={`py-2 px-1 rounded-xl transition-all cursor-pointer truncate ${
               activeTab === 'howToShare'
                 ? 'bg-white text-[#0755b8] shadow-2xs'
-                : 'text-gray-600 hover:text-gray-900'
+                : 'text-[#334155] hover:text-[#0f172a]'
             }`}
           >
-            📲 كيف يفتحه الناس؟
+            📲 QR ومشاركة
           </button>
           <button
             type="button"
@@ -241,7 +314,7 @@ export const LinksModal: React.FC<LinksModalProps> = ({
             className={`py-2 px-1 rounded-xl transition-all cursor-pointer truncate ${
               activeTab === 'pwaInstall'
                 ? 'bg-white text-[#0755b8] shadow-2xs'
-                : 'text-gray-600 hover:text-gray-900'
+                : 'text-[#334155] hover:text-[#0f172a]'
             }`}
           >
             📱 تثبيت الهاتف
@@ -251,9 +324,10 @@ export const LinksModal: React.FC<LinksModalProps> = ({
             onClick={() => setActiveTab('googlePlay')}
             className={`py-2 px-1 rounded-xl transition-all cursor-pointer truncate ${
               activeTab === 'googlePlay'
-                ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-xs'
-                : 'text-gray-700 hover:text-emerald-700'
+                ? 'bg-[#059669] text-white shadow-xs'
+                : 'text-[#334155] hover:text-[#047857]'
             }`}
+            style={activeTab === 'googlePlay' ? { backgroundColor: '#059669', color: '#ffffff' } : undefined}
           >
             🚀 Google Play
           </button>
@@ -500,27 +574,37 @@ export const LinksModal: React.FC<LinksModalProps> = ({
               </ul>
             </div>
 
-            {/* QR Code preview */}
-            <div className="bg-white border border-gray-200 rounded-2xl p-4 flex flex-col sm:flex-row items-center gap-4 justify-between">
-              <div className="flex-1 text-right">
-                <h5 className="font-bold text-xs text-[#0755b8] mb-1 flex items-center gap-1.5">
+            {/* QR Code preview + Printable Poster */}
+            <div className="bg-white border-2 border-[#bfdbfe] rounded-2xl p-4 flex flex-col sm:flex-row items-center gap-4 justify-between">
+              <div className="flex-1 text-right space-y-2">
+                <h5 className="font-black text-xs sm:text-sm text-[#0755b8] flex items-center gap-1.5">
                   <QrCode className="w-4 h-4 text-[#f20c69]" />
-                  <span>رمز QR Code الخاص بالصيدلية</span>
+                  <span>رمز QR Code لتثبيت التطبيق كتطبيق مستقل</span>
                 </h5>
-                <p className="text-[11px] text-gray-500 mb-2 leading-relaxed">
-                  امسح الرمز بكاميرا هاتفك لتجربة فتح متجر الصيدلية مباشرة، أو انقر لفتحه أو طباعته.
+                <p className="text-[11px] text-[#475569] leading-relaxed">
+                  عند مسح هذا الكود بالكاميرا يفتح العميل شاشة <b>تثبيت التطبيق المباشرة</b> لتنزيل أيقونة الصيدلية على شاشته الرئيسية بحيث يفتح <b>كتطبيق مستقل بدون شريط المتصفح</b>.
                 </p>
-                <a
-                  href={qrCodeUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-xs text-[#0755b8] font-bold hover:underline"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>تحميل الرمز بالحجم الكامل للطباعة</span>
-                </a>
+                <div className="flex items-center gap-2 flex-wrap pt-1">
+                  <button
+                    type="button"
+                    onClick={handleDownloadQrPoster}
+                    className="inline-flex items-center gap-1.5 bg-[#0755b8] hover:bg-[#06479b] text-white text-xs font-bold px-3 py-2 rounded-xl shadow-xs cursor-pointer"
+                    style={{ backgroundColor: '#0755b8', color: '#ffffff' }}
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>تحميل بوستر QR جاهز للطباعة</span>
+                  </button>
+                  <a
+                    href={qrCodeUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 text-xs text-[#0755b8] font-bold hover:underline px-2 py-1"
+                  >
+                    <span>فتح صورة الكود فقط</span>
+                  </a>
+                </div>
               </div>
-              <div className="w-32 h-32 bg-white p-2 rounded-xl border border-gray-200 shadow-2xs flex items-center justify-center shrink-0">
+              <div className="w-36 h-36 bg-white p-2 rounded-xl border-2 border-[#0755b8] shadow-xs flex items-center justify-center shrink-0">
                 <img
                   src={qrCodeUrl}
                   alt="QR Code صيدلية د. هبه الشواربي"
@@ -600,12 +684,38 @@ export const LinksModal: React.FC<LinksModalProps> = ({
                 أرسل رابط المتجر للعميل عبر واتساب. بمجرد أن يضغط على الرابط يفتح المتجر ويجد أمامه في الأعلى زر أخضر بارز: <b>"📲 تثبيت التطبيق على الهاتف"</b>، بمجرد الضغط عليه تنزل أيقونة الصيدلية فوراً على شاشة هاتفه وتفتح كبرنامج حقيقي كامل الشاشة!
               </p>
 
+              {/* QR Code Dedicated Box inside Install Tab */}
+              <div className="bg-white border-2 border-[#059669] rounded-2xl p-3.5 mb-3 flex flex-col sm:flex-row items-center gap-3 justify-between">
+                <div className="flex-1 space-y-1.5">
+                  <p className="font-black text-xs text-[#065f46] flex items-center gap-1.5">
+                    <QrCode className="w-4 h-4 text-[#059669]" />
+                    <span>كود QR السريع لتثبيت التطبيق على هواتف الزبائن:</span>
+                  </p>
+                  <p className="text-[11px] text-[#475569] leading-relaxed">
+                    اطبع هذا الكود وضعه على باب الصيدلية أو الكاشير. عند مسحه يظهر للزبون زر تثبيت التطبيق ليفتح <b>كبرنامج مستقل بدون شريط المتصفح</b>.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleDownloadQrPoster}
+                    className="inline-flex items-center gap-1.5 bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold px-3 py-1.5 rounded-xl cursor-pointer shadow-xs"
+                    style={{ backgroundColor: '#059669', color: '#ffffff' }}
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>تحميل بوستر QR جاهز للطباعة</span>
+                  </button>
+                </div>
+                <div className="w-28 h-28 bg-white p-1.5 rounded-xl border border-[#10b981] shrink-0">
+                  <img src={qrCodeUrl} alt="QR تثبيت التطبيق" className="w-full h-full object-contain" />
+                </div>
+              </div>
+
               {/* Action buttons */}
               <div className="flex flex-col sm:flex-row gap-2.5 mb-3">
                 <button
                   type="button"
                   onClick={handleShareInstallWhatsApp}
                   className="flex-1 flex items-center justify-center gap-2 bg-[#168c4a] hover:bg-[#12723c] active:scale-[0.99] text-white font-bold py-2.5 px-4 rounded-xl text-xs sm:text-sm shadow-md transition-all cursor-pointer"
+                  style={{ backgroundColor: '#168c4a', color: '#ffffff' }}
                 >
                   <Share2 className="w-4 h-4" />
                   <span>📲 إرسال رسالة التثبيت للعملاء عبر واتساب</span>
@@ -617,7 +727,8 @@ export const LinksModal: React.FC<LinksModalProps> = ({
                     onClick={async () => {
                       await install();
                     }}
-                    className="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs sm:text-sm shadow-md transition-all cursor-pointer"
+                    className="flex items-center justify-center gap-2 bg-[#059669] hover:bg-[#047857] text-white font-bold py-2.5 px-4 rounded-xl text-xs sm:text-sm shadow-md transition-all cursor-pointer"
+                    style={{ backgroundColor: '#059669', color: '#ffffff' }}
                   >
                     <Download className="w-4 h-4" />
                     <span>تثبيت التطبيق على هذا الجهاز الآن</span>

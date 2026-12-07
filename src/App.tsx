@@ -13,6 +13,7 @@ import { PrescriptionUploadModal } from './components/PrescriptionUploadModal';
 import { RequestMissingMedicineModal } from './components/RequestMissingMedicineModal';
 import { MedicineAlternativesModal } from './components/MedicineAlternativesModal';
 import { BottomPwaBanner } from './components/BottomPwaBanner';
+import { AppInstallModal } from './components/AppInstallModal';
 import { usePWAInstall } from './hooks/usePWAInstall';
 import { Medicine, CartItem, Order, AuthSession, CustomerProfile, AdminRole } from './types';
 import { resolveSubstitutesForSearchQuery } from './utils/activeIngredients';
@@ -71,21 +72,53 @@ export const App: React.FC = () => {
   const [pinError, setPinError] = useState('');
   const [adminRole, setAdminRole] = useState<AdminRole>('owner');
 
-  const { deferredPrompt: pwaPrompt } = usePWAInstall();
+  const { deferredPrompt: pwaPrompt, isInstalled: isPwaStandalone } = usePWAInstall();
+  const [isFromQrInstall] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    const params = new URLSearchParams(window.location.search);
+    return params.get('install') === 'app' || params.get('qr') === '1';
+  });
+  const [showInstallModal, setShowInstallModal] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    const params = new URLSearchParams(window.location.search);
+    const qrInstall = params.get('install') === 'app' || params.get('qr') === '1';
+    const isStandalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      (window.navigator as unknown as { standalone?: boolean }).standalone === true;
+    return qrInstall && !isStandalone;
+  });
+  const [isOnline, setIsOnline] = useState<boolean>(() =>
+    typeof navigator !== 'undefined' ? navigator.onLine : true
+  );
 
-  // Direct download / install with zero modals
+  useEffect(() => {
+    const onOnline = () => setIsOnline(true);
+    const onOffline = () => setIsOnline(false);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, []);
+
+  // Direct download / install — opens visual standalone app guide if native prompt isn't available
   const handleDirectDownloadApp = async () => {
     const promptToUse = pwaPrompt || (typeof window !== 'undefined' ? (window as any).__pwaPrompt : null);
 
-    // If native browser prompt is available, trigger it directly
     if (promptToUse) {
       try {
         await promptToUse.prompt();
         const choice = await promptToUse.userChoice;
         if (choice.outcome === 'accepted') {
+          setShowInstallModal(false);
           return;
         }
       } catch (e) {}
+    }
+
+    if (!isPwaStandalone) {
+      setShowInstallModal(true);
     }
   };
 
@@ -1087,8 +1120,33 @@ export const App: React.FC = () => {
         allMedicines={medicines}
         onAddToCart={handleAddToCart}
       />
-      {/* Floating Bottom App Install Bar (Excoincash-style) */}
-      <BottomPwaBanner />
+      {/* Floating Bottom App Install Bar */}
+      <BottomPwaBanner onOpenInstallModal={() => setShowInstallModal(true)} />
+
+      {/* Dedicated QR & Standalone App Install Modal */}
+      <AppInstallModal
+        isOpen={showInstallModal}
+        onClose={() => {
+          setShowInstallModal(false);
+          try {
+            if (window.location.search.includes('install=') || window.location.search.includes('qr=')) {
+              window.history.replaceState(null, '', window.location.pathname + window.location.hash);
+            }
+          } catch {}
+        }}
+        fromQr={isFromQrInstall}
+      />
+
+      {/* Offline Status Indicator */}
+      {!isOnline && (
+        <div
+          className="fixed bottom-4 left-4 z-50 flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold text-white shadow-lg"
+          style={{ backgroundColor: '#d97706', color: '#ffffff' }}
+        >
+          <span className="h-2 w-2 rounded-full bg-white animate-pulse" />
+          <span>وضع عدم الاتصال — يتم استخدام البيانات المحفوظة</span>
+        </div>
+      )}
     </div>
   );
 };

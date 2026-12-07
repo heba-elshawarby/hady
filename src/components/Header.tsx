@@ -103,8 +103,13 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 type="button"
                 onClick={onDownloadApp || onOpenInstall}
-                className="flex items-center gap-1.5 text-xs sm:text-sm font-black text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 border border-emerald-400 px-3.5 py-2 rounded-xl transition-all cursor-pointer shadow-md active:scale-95 whitespace-nowrap shrink-0"
-                title="تحميل التطبيق مباشرة على جهازك"
+                className="flex items-center gap-1.5 text-xs sm:text-sm font-black text-white bg-gradient-to-r from-[#059669] to-[#0d9488] hover:brightness-110 border border-[#34d399] px-3.5 py-2 rounded-xl transition-all cursor-pointer shadow-md active:scale-95 whitespace-nowrap shrink-0"
+                style={{
+                  backgroundColor: '#059669',
+                  backgroundImage: 'linear-gradient(135deg, #059669 0%, #0d9488 100%)',
+                  color: '#ffffff'
+                }}
+                title="تحميل وتثبيت التطبيق كتطبيق مستقل على جهازك"
               >
                 <Download className="w-4 h-4 text-white" />
                 <span className="font-bold">حمل التطبيق</span>

@@ -24,18 +24,31 @@ export function usePWAInstall() {
   );
   const [isInstalled, setIsInstalled] = useState(false);
   const [isIOS, setIsIOS] = useState(false);
+  const [isAndroid, setIsAndroid] = useState(false);
+  const [isInAppBrowser, setIsInAppBrowser] = useState(false);
+  const [isChromeIOS, setIsChromeIOS] = useState(false);
 
   useEffect(() => {
-    // Detect standalone mode (already running as installed app)
+    // Detect standalone mode (already running as installed app without browser bars)
     const isStandalone =
       window.matchMedia('(display-mode: standalone)').matches ||
       (window.navigator as unknown as { standalone?: boolean }).standalone === true;
     setIsInstalled(isStandalone);
 
-    // Detect iOS devices
-    const userAgent = window.navigator.userAgent.toLowerCase();
-    const isIOSDevice = /iphone|ipad|ipod/.test(userAgent);
-    setIsIOS(isIOSDevice);
+    const ua = window.navigator.userAgent || '';
+    const lowerUa = ua.toLowerCase();
+    const iosDevice = /iphone|ipad|ipod/.test(lowerUa);
+    const androidDevice = /android/.test(lowerUa);
+    const inApp =
+      /fbav|fban|fb_iab|instagram|line\/|whatsapp|micromessenger|snapchat|tiktok|musical_ly|; wv\)|\bwv\b|gsa\//.test(
+        lowerUa
+      );
+    const chromeIos = iosDevice && /crios|fxios|edgios/.test(lowerUa);
+
+    setIsIOS(iosDevice);
+    setIsAndroid(androidDevice);
+    setIsInAppBrowser(inApp);
+    setIsChromeIOS(chromeIos);
 
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
@@ -92,7 +105,10 @@ export function usePWAInstall() {
     isInstallable: !!(deferredPrompt || globalPrompt || (typeof window !== 'undefined' && (window as any).__pwaPrompt)),
     isInstalled,
     isIOS,
+    isAndroid,
+    isInAppBrowser,
+    isChromeIOS,
     install,
-    deferredPrompt: deferredPrompt || globalPrompt
+    deferredPrompt: deferredPrompt || globalPrompt,
   };
 }
