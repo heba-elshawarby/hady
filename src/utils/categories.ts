@@ -426,6 +426,10 @@ export function getMedicineDepartment(m: Medicine): 'medicines' | 'cosmetics' | 
     dose.includes('لوشن') ||
     dose.includes('غسول') ||
     dose.includes('سيروم') ||
+    dose.includes('shampoo') ||
+    dose.includes('serum') ||
+    dose.includes('lotion') ||
+    dose.includes('cleanser') ||
     unit1.includes('شامبو') ||
     unit1.includes('زيت') ||
     unit1.includes('كريم')
@@ -456,8 +460,11 @@ export function getMedicineDepartment(m: Medicine): 'medicines' | 'cosmetics' | 
     'فازلين',
     'vaseline',
     'واقي شمس',
+    'صن بلوك',
+    'سان بلوك',
     'sunscreen',
     'sun block',
+    'sunblock',
     'لوشن',
     'lotion',
     'مرطب',
@@ -473,7 +480,9 @@ export function getMedicineDepartment(m: Medicine): 'medicines' | 'cosmetics' | 
     'conditioner',
     'حمام كريم',
     'سكراب',
-    'scrub'
+    'scrub',
+    'سانوسان',
+    'sanosan'
   ];
 
   for (const kw of cosmeticKeywords) {
@@ -582,11 +591,17 @@ export function getMedicineCategory(m: Medicine): string {
   // 1. Syrups & Liquids
   if (
     text.includes('شراب') ||
+    text.includes('شرب') ||
     text.includes('syrup') ||
+    /\bsyr\b/.test(text) ||
+    /\bsusp\b/.test(text) ||
     text.includes('معلق') ||
     text.includes('suspension') ||
     text.includes('نقط فم') ||
-    text.includes('oral drops')
+    text.includes('نقط للرضع') ||
+    text.includes('نقط للاطفال') ||
+    text.includes('oral drops') ||
+    text.includes('دروبس')
   ) {
     return 'syrup';
   }
@@ -597,19 +612,32 @@ export function getMedicineCategory(m: Medicine): string {
     text.includes('مضادات حيوية') ||
     text.includes('antibiotic') ||
     text.includes('أوجمنتين') ||
+    text.includes('اوجمنتين') ||
     text.includes('augmentin') ||
     text.includes('هاي بيوتك') ||
     text.includes('hibiotic') ||
+    text.includes('كيورام') ||
+    text.includes('curam') ||
+    text.includes('فلوموكس') ||
+    text.includes('flumox') ||
+    text.includes('إيموكس') ||
+    text.includes('ايموكس') ||
+    text.includes('emox') ||
     text.includes('كلافولانات') ||
     text.includes('clavulanic') ||
     text.includes('زيثروماكس') ||
     text.includes('zithromax') ||
     text.includes('أزيثروميسين') ||
+    text.includes('ازيثروميسين') ||
     text.includes('azithromycin') ||
     text.includes('كيبوريكس') ||
     text.includes('ceporex') ||
+    text.includes('سوبراكس') ||
+    text.includes('suprax') ||
     text.includes('تاريفيد') ||
     text.includes('tarivid') ||
+    text.includes('تافانيك') ||
+    text.includes('tavanic') ||
     text.includes('فلوكسامو') ||
     text.includes('floxamo') ||
     text.includes('سيبروفلوكساسين') ||
@@ -617,7 +645,10 @@ export function getMedicineCategory(m: Medicine): string {
     text.includes('سيفوتاكس') ||
     text.includes('cefotax') ||
     text.includes('أموكسيسيلين') ||
-    text.includes('amoxicillin')
+    text.includes('اموكسيسيلين') ||
+    text.includes('amoxicillin') ||
+    text.includes('كلاسيد') ||
+    text.includes('klacid')
   ) {
     return 'antibiotic';
   }
@@ -635,7 +666,22 @@ export function getMedicineCategory(m: Medicine): string {
     text.includes('رشح') ||
     text.includes('احتقان') ||
     text.includes('كولد') ||
-    text.includes('cold')
+    text.includes('cold') ||
+    text.includes('كحة') ||
+    text.includes('كحه') ||
+    text.includes('سعال') ||
+    text.includes('cough') ||
+    text.includes('أوبلكس') ||
+    text.includes('اوبلكس') ||
+    text.includes('oplex') ||
+    text.includes('برونشيكم') ||
+    text.includes('bronchicum') ||
+    text.includes('تلفاست') ||
+    text.includes('telfast') ||
+    text.includes('زيرتك') ||
+    text.includes('zyrtec') ||
+    text.includes('كلاريتين') ||
+    text.includes('claritine')
   ) {
     return 'cold_flu';
   }
@@ -841,4 +887,51 @@ export function getCategoryBadgeInfo(categoryId: string): {
     default:
       return { label: 'صنف متوفر', icon: '✓', className: 'bg-blue-50 text-blue-800 border-blue-200', dept: 'medicines' };
   }
+}
+
+/**
+ * Automatically detect the most accurate department and category from medicine properties
+ * (name, active ingredient, dosage form, unit, details) without being stuck on old/generic labels.
+ */
+export function detectSmartDepartmentAndCategory(m: Partial<Medicine>): {
+  department: 'medicines' | 'cosmetics' | 'mens';
+  category: string;
+} {
+  const probe = {
+    ...m,
+    department: undefined,
+    category: undefined
+  } as Medicine;
+
+  const department = getMedicineDepartment(probe);
+  const category = getMedicineCategory({
+    ...probe,
+    department
+  });
+
+  return { department, category };
+}
+
+/**
+ * Auto-classify a full list of medicines into their accurate departments & categories.
+ */
+export function autoClassifyInventoryList(medicines: Medicine[]): {
+  updatedMedicines: Medicine[];
+  changedCount: number;
+} {
+  let changedCount = 0;
+  const updatedMedicines = medicines.map((med) => {
+    const detected = detectSmartDepartmentAndCategory(med);
+    if (med.department !== detected.department || med.category !== detected.category) {
+      changedCount++;
+      return {
+        ...med,
+        department: detected.department,
+        category: detected.category
+      };
+    }
+    return med;
+  });
+
+  return { updatedMedicines, changedCount };
 }

@@ -4,6 +4,8 @@ import { getMedicineImageUrl } from '../utils/medicineImage';
 import {
   getMedicineDepartment,
   getMedicineCategory,
+  detectSmartDepartmentAndCategory,
+  getCategoryBadgeInfo,
   MEDICINE_CATEGORIES,
   COSMETICS_CATEGORIES,
   MENS_CATEGORIES
@@ -67,11 +69,21 @@ export const MedicineDetailEditModal: React.FC<MedicineDetailEditModalProps> = (
     medicine.img || getMedicineImageUrl(medicine)
   );
   const [department, setDepartment] = useState<'medicines' | 'cosmetics' | 'mens'>(() => {
-    return medicine ? getMedicineDepartment(medicine) : 'medicines';
+    if (!medicine) return 'medicines';
+    return medicine.department === 'mens' || medicine.department === 'cosmetics' || medicine.department === 'medicines'
+      ? medicine.department
+      : detectSmartDepartmentAndCategory(medicine).department;
   });
   const [category, setCategory] = useState<string>(() => {
-    return medicine ? (medicine.category || getMedicineCategory(medicine)) : 'all_meds';
+    if (!medicine) return 'all_meds';
+    const smart = detectSmartDepartmentAndCategory(medicine);
+    const existing = medicine.category;
+    if (existing && !['all_meds', 'other_meds', 'all_cosmetics', 'all_mens'].includes(existing)) {
+      return existing;
+    }
+    return smart.category;
   });
+  const [autoRoute, setAutoRoute] = useState<boolean>(true);
   const [isCompressing, setIsCompressing] = useState(false);
   const [copiedName, setCopiedName] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -106,14 +118,36 @@ export const MedicineDetailEditModal: React.FC<MedicineDetailEditModalProps> = (
       setUnit1(medicine.unit1 || 'علبة');
       setQty2(medicine.qty2 || 0);
       setUnit2(medicine.unit2 || 'شريط');
-      const dept = (medicine.department as 'medicines' | 'cosmetics' | 'mens') || getMedicineDepartment(medicine);
+      const smart = detectSmartDepartmentAndCategory(medicine);
+      const isGenericCat = !medicine.category || ['all_meds', 'other_meds', 'all_cosmetics', 'all_mens'].includes(medicine.category);
+      const dept = isGenericCat
+        ? smart.department
+        : ((medicine.department as 'medicines' | 'cosmetics' | 'mens') || getMedicineDepartment(medicine));
       setDepartment(dept);
-      setCategory(medicine.category || getMedicineCategory(medicine));
+      setCategory(isGenericCat ? smart.category : medicine.category!);
+      setAutoRoute(isGenericCat);
       const current = medicine.img || '';
       setImgUrl(current);
       setPreviewImg(current || getMedicineImageUrl(medicine));
     }
   }, [medicine]);
+
+  // Automatically update department & category whenever key identifying fields change (unless user picked manually)
+  useEffect(() => {
+    if (!autoRoute || !medicine) return;
+    const detected = detectSmartDepartmentAndCategory({
+      ...medicine,
+      name: nameAr || name,
+      nameAr,
+      nameEn,
+      active,
+      details,
+      dose,
+      unit1
+    });
+    setDepartment(detected.department);
+    setCategory(detected.category);
+  }, [autoRoute, name, nameAr, nameEn, active, details, dose, unit1, medicine]);
 
   // Handle image upload from PC or camera with in-browser compression to keep it fast
   const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -167,9 +201,22 @@ export const MedicineDetailEditModal: React.FC<MedicineDetailEditModalProps> = (
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
+    const finalRouting = autoRoute
+      ? detectSmartDepartmentAndCategory({
+          ...medicine,
+          name: nameAr.trim() || name.trim(),
+          nameAr: nameAr.trim() || name.trim(),
+          nameEn: nameEn.trim(),
+          active: active.trim(),
+          details: details.trim(),
+          dose: dose.trim(),
+          unit1: unit1.trim() || 'علبة'
+        })
+      : { department, category };
+
     const updated: Medicine = {
       ...medicine,
-      name: name.trim() || nameAr.trim(),
+      name: nameAr.trim() || name.trim(),
       nameAr: nameAr.trim() || name.trim(),
       nameEn: nameEn.trim(),
       active: active.trim(),
@@ -190,8 +237,8 @@ export const MedicineDetailEditModal: React.FC<MedicineDetailEditModalProps> = (
       unit2: unit2.trim() || 'شريط',
       boxStock: Number(qty1),
       boxPrice: Number(price),
-      department,
-      category,
+      department: finalRouting.department,
+      category: finalRouting.category,
       img: imgUrl.trim() || getMedicineImageUrl({ name, nameAr, nameEn, active, dose })
     };
 
@@ -429,25 +476,68 @@ export const MedicineDetailEditModal: React.FC<MedicineDetailEditModalProps> = (
 
           {/* Section: Department & Category Routing */}
           <div className="bg-gradient-to-r from-blue-50/70 via-indigo-50/40 to-pink-50/60 border border-blue-200/80 rounded-2xl p-4 sm:p-5">
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center justify-between gap-2 flex-wrap mb-3">
               <label className="text-xs font-black text-[#0755b8] flex items-center gap-1.5">
                 <Tag className="w-4 h-4 text-[#0755b8]" />
-                <span>القسم والتصنيف (لتوجيه الصنف للقسم المخصص له في المتجر):</span>
+                <span>القسم والتصنيف (توجيه الصنف لقسمه المخصص في المتجر):</span>
               </label>
-              <span className="text-[11px] font-bold text-gray-500">
-                {department === 'mens'
-                  ? '⚡ صحة وحيوية الرجل'
-                  : department === 'cosmetics'
-                  ? '🧴 قسم المستحضرات'
-                  : '💊 قسم الأدوية'}
-              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  const nextAuto = !autoRoute;
+                  setAutoRoute(nextAuto);
+                  if (nextAuto) {
+                    const detected = detectSmartDepartmentAndCategory({
+                      ...medicine,
+                      name: nameAr || name,
+                      nameAr,
+                      nameEn,
+                      active,
+                      details,
+                      dose,
+                      unit1
+                    });
+                    setDepartment(detected.department);
+                    setCategory(detected.category);
+                  }
+                }}
+                className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border transition-colors cursor-pointer flex items-center gap-1 whitespace-nowrap shrink-0 ${
+                  autoRoute
+                    ? 'bg-emerald-600 text-white border-emerald-600'
+                    : 'bg-white text-[#0755b8] border-blue-200 hover:bg-blue-50'
+                }`}
+                title="عند التفعيل يتم توجيه الصنف تلقائياً حسب الاسم والشكل الدوائي (مثل شراب أو شامبو أو مضاد حيوي)"
+              >
+                <Sparkles className="w-3 h-3" />
+                <span>{autoRoute ? 'توجيه تلقائي مفعّل ✓' : 'تفعيل التوجيه التلقائي ⚡'}</span>
+              </button>
             </div>
+
+            {(() => {
+              const badge = getCategoryBadgeInfo(category);
+              return (
+                <div className="mb-3 text-[11px] font-bold text-[#15345b] bg-white/80 border border-blue-100 rounded-xl px-3 py-2 flex items-center justify-between gap-2 flex-wrap">
+                  <span>
+                    سيتم عرض هذا الصنف في:
+                  </span>
+                  <span className="font-black text-[#0755b8]">
+                    {department === 'mens'
+                      ? '⚡ صحة وحيوية الرجل'
+                      : department === 'cosmetics'
+                      ? '🧴 قسم المستحضرات'
+                      : '💊 قسم الأدوية'}{' '}
+                    / {badge.icon} {badge.label}
+                  </span>
+                </div>
+              );
+            })()}
 
             {/* Department Selection - 3 Departments */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-2.5 mb-3.5">
               <button
                 type="button"
                 onClick={() => {
+                  setAutoRoute(false);
                   setDepartment('medicines');
                   if (!MEDICINE_CATEGORIES.some((c) => c.id === category)) {
                     setCategory('all_meds');
@@ -466,6 +556,7 @@ export const MedicineDetailEditModal: React.FC<MedicineDetailEditModalProps> = (
               <button
                 type="button"
                 onClick={() => {
+                  setAutoRoute(false);
                   setDepartment('cosmetics');
                   if (!COSMETICS_CATEGORIES.some((c) => c.id === category)) {
                     setCategory('hair_shampoo');
@@ -484,6 +575,7 @@ export const MedicineDetailEditModal: React.FC<MedicineDetailEditModalProps> = (
               <button
                 type="button"
                 onClick={() => {
+                  setAutoRoute(false);
                   setDepartment('mens');
                   if (!MENS_CATEGORIES.some((c) => c.id === category)) {
                     setCategory('mens_vitality');
@@ -519,7 +611,10 @@ export const MedicineDetailEditModal: React.FC<MedicineDetailEditModalProps> = (
                     <button
                       key={cat.id}
                       type="button"
-                      onClick={() => setCategory(cat.id)}
+                      onClick={() => {
+                        setAutoRoute(false);
+                        setCategory(cat.id);
+                      }}
                       className={`text-[11px] font-bold px-2.5 py-1.5 rounded-xl border transition-all cursor-pointer flex items-center gap-1 ${
                         isSelected
                           ? selectedBgClass

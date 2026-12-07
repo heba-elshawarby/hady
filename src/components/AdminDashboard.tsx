@@ -7,6 +7,7 @@ import { CosmeticsManager } from './CosmeticsManager';
 import { PharmacySettingsTab } from './PharmacySettingsTab';
 import { CustomersManager } from './CustomersManager';
 import { MissingMedicinesManager } from './MissingMedicinesManager';
+import { BulkImagesActiveEditor } from './BulkImagesActiveEditor';
 import { getPharmacyLogo, fetchLocalCustomers, fetchRemoteCustomers, fetchMissingMedicineRequests } from '../services/api';
 import { DEFAULT_PHARMACY_LOGO } from '../constants/logo';
 import {
@@ -30,7 +31,8 @@ import {
   Crown,
   Volume2,
   VolumeX,
-  Truck
+  Truck,
+  Image as ImageIcon
 } from 'lucide-react';
 
 interface AdminDashboardProps {
@@ -60,7 +62,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onSwitchToOwner,
   onOpenDelivery
 }) => {
-  const [activeTab, setActiveTab] = useState<'orders' | 'customers' | 'missingMedicines' | 'inventory' | 'stats' | 'alternatives' | 'cosmetics' | 'settings'>('orders');
+  const [activeTab, setActiveTab] = useState<'orders' | 'customers' | 'missingMedicines' | 'inventory' | 'bulkImagesActive' | 'stats' | 'alternatives' | 'cosmetics' | 'settings'>('orders');
   const [logoUrl, setLogoUrl] = useState<string | null>(() => getPharmacyLogo());
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [customersCount, setCustomersCount] = useState<number>(() => fetchLocalCustomers(orders).length);
@@ -473,6 +475,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           <button
             type="button"
+            onClick={() => setActiveTab('bulkImagesActive')}
+            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer ${
+              activeTab === 'bulkImagesActive'
+                ? 'bg-[#f20c69] text-white shadow-sm'
+                : 'text-blue-100 hover:bg-white/10'
+            }`}
+          >
+            <ImageIcon className="w-4 h-4" />
+            <span>روابط الصور والمادة الفعالة</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setActiveTab('stats')}
             className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer ${
               activeTab === 'stats'
@@ -797,8 +812,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             medicines={medicines}
             onUpdateMedicines={onUpdateMedicines}
             onPreviewCustomerStore={onExitAdmin}
+            onOpenBulkImagesActive={() => setActiveTab('bulkImagesActive')}
             adminRole={adminRole}
             onSwitchToOwner={onSwitchToOwner}
+          />
+        )}
+
+        {/* Dedicated Quick Bulk Images & Active Ingredients Editor Page */}
+        {activeTab === 'bulkImagesActive' && (
+          <BulkImagesActiveEditor
+            medicines={medicines}
+            onUpdateMedicines={onUpdateMedicines}
+            isReadOnly={adminRole === 'pharmacist'}
+            onBackToInventory={() => setActiveTab('inventory')}
           />
         )}
 

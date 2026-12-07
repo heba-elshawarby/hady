@@ -28,6 +28,8 @@ import {
   getMedicineDepartment,
   getMedicineCategory,
   getCategoryBadgeInfo,
+  detectSmartDepartmentAndCategory,
+  autoClassifyInventoryList,
   MEDICINE_CATEGORIES,
   COSMETICS_CATEGORIES,
   MENS_CATEGORIES
@@ -64,6 +66,7 @@ interface InventoryManagerProps {
   medicines: Medicine[];
   onUpdateMedicines: (updated: Medicine[]) => void;
   onPreviewCustomerStore?: () => void;
+  onOpenBulkImagesActive?: () => void;
   adminRole?: 'owner' | 'pharmacist';
   onSwitchToOwner?: () => void;
 }
@@ -72,6 +75,7 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({
   medicines,
   onUpdateMedicines,
   onPreviewCustomerStore,
+  onOpenBulkImagesActive,
   adminRole = 'owner',
   onSwitchToOwner
 }) => {
@@ -208,6 +212,18 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({
       if (String(item.id) === key) {
         const merged = { ...item, ...changes };
         merged.qty = (merged.qty1 || 0) + (merged.qty2 || 0);
+        if (changes.name !== undefined && changes.nameAr === undefined) {
+          merged.nameAr = changes.name;
+        }
+        // Automatically route to proper department & category unless user manually picked department
+        if (changes.department === undefined) {
+          const smart = detectSmartDepartmentAndCategory(merged);
+          merged.department = smart.department;
+          merged.category = smart.category;
+        } else if (changes.category === undefined) {
+          const smartCat = getMedicineCategory({ ...merged, category: undefined });
+          merged.category = smartCat;
+        }
         savedMed = merged;
         return merged;
       }
@@ -229,8 +245,13 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({
       return copy;
     });
 
-    setStatusMessage(`تم حفظ وتحديث الصنف "${med.name}" في قاعدة بيانات الصيدلية والمخزون ✅`);
-    setTimeout(() => setStatusMessage(''), 3500);
+    const routedBadge = savedMed ? getCategoryBadgeInfo(getMedicineCategory(savedMed)) : null;
+    setStatusMessage(
+      routedBadge
+        ? `تم حفظ "${med.name}" وتوجيهه تلقائياً لقسم (${routedBadge.label}) ✅`
+        : `تم حفظ وتحديث الصنف "${med.name}" في قاعدة بيانات الصيدلية والمخزون ✅`
+    );
+    setTimeout(() => setStatusMessage(''), 4000);
   };
 
   const handleDeleteRow = (med: Medicine) => {
@@ -296,7 +317,7 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({
     const initialQty2 = typeof newQty2 === 'number' && newQty2 > 0 ? newQty2 : initialQty1 * 2;
     const totalQty = initialQty1 + initialQty2;
 
-    const newMed: Medicine = {
+    const baseMed: Medicine = {
       id: 'med-' + Date.now(),
       name: newNameAr.trim(),
       nameAr: newNameAr.trim(),
@@ -322,6 +343,12 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({
       category: newCategory,
       img: newImageUrl.trim() || undefined
     };
+
+    const smartNew = detectSmartDepartmentAndCategory(baseMed);
+    const newMed: Medicine =
+      newCategory === 'all_meds' || !newCategory
+        ? { ...baseMed, department: smartNew.department, category: smartNew.category }
+        : baseMed;
 
     const updated = [newMed, ...medicines];
     onUpdateMedicines(updated);
@@ -480,7 +507,26 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({
       return copy;
     });
 
-    setStatusMessage(`تم تحديث صورة وبيانات دواء "${updated.name}" بنجاح ونشرها للعملاء 📷✅`);
+    const catBadge = getCategoryBadgeInfo(getMedicineCategory(updated));
+    const deptName =
+      getMedicineDepartment(updated) === 'mens'
+        ? 'صحة وحيوية الرجل'
+        : getMedicineDepartment(updated) === 'cosmetics'
+        ? 'قسم المستحضرات'
+        : 'قسم الأدوية';
+    setStatusMessage(`تم تحديث "${updated.name}" وتوجيهه إلى (${deptName} / ${catBadge.label}) ونشره للعملاء ✅`);
+    setTimeout(() => setStatusMessage(''), 5000);
+  };
+
+  const handleAutoClassifyAll = () => {
+    const { updatedMedicines, changedCount } = autoClassifyInventoryList(medicines);
+    onUpdateMedicines(updatedMedicines);
+    saveLocalInventory(updatedMedicines);
+    if (changedCount > 0) {
+      setStatusMessage(`تم تصنيف وتوجيه ${changedCount} صنف تلقائياً إلى أقسامها الصحيحة (شراب، مضادات حيوية، مستحضرات...) ✅`);
+    } else {
+      setStatusMessage('جميع الأصناف موجهة بالفعل إلى أقسامها الصحيحة! ✅');
+    }
     setTimeout(() => setStatusMessage(''), 5000);
   };
 
@@ -717,6 +763,30 @@ export const InventoryManager: React.FC<InventoryManagerProps> = ({
 
             {!isReadOnly ? (
               <>
+                {/* Dedicated Quick Bulk Images & Active Ingredients Page Button */}
+                {onOpenBulkImagesActive && (
+                  <button
+                    type="button"
+                    onClick={onOpenBulkImagesActive}
+                    className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-black text-xs sm:text-sm shadow-md transition-all cursor-pointer active:scale-95 bg-[#0755b8] hover:bg-[#06479b] text-white whitespace-nowrap shrink-0"
+                    title="فتح صفحة مستقلة لعرض كل الأدوية وبجانبها رابط الصورة والمادة الفعالة وزرار الحفظ"
+                  >
+                    <ImageIcon className="w-4 h-4" />
+                    <span>صفحة روابط الصور والمادة الفعالة</span>
+                  </button>
+                )}
+
+                {/* Auto Classify & Route All Items Button */}
+                <button
+                  type="button"
+                  onClick={handleAutoClassifyAll}
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm shadow-2xs transition-all cursor-pointer active:scale-95 border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 whitespace-nowrap shrink-0"
+                  title="توجيه جميع الأدوية تلقائياً لأقسامها الصحيحة (مثل أدوية شراب، مضادات حيوية، مستحضرات...)"
+                >
+                  <Layers className="w-4 h-4 text-emerald-700" />
+                  <span>توجيه الأقسام تلقائياً</span>
+                </button>
+
                 {/* AI Active Ingredients Generator Button */}
                 <button
                   type="button"

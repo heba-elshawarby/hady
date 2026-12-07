@@ -456,16 +456,16 @@ export async function fetchInventory(): Promise<{ medicines: Medicine[]; source:
 
           if (!rm) return lm;
 
-          // Always take the authoritative scientific active ingredient from remote if present
-          const activeToUse = (rm.active && rm.active.trim().length > 0) ? rm.active : (lm.active || '');
+          // Prefer user-edited local active ingredient if present, otherwise take remote
+          const activeToUse = (lm.active && lm.active.trim().length > 0) ? lm.active : (rm.active || '');
 
           return {
             ...lm,
-            name: (rm.name && rm.name.replace(/[0-9.\s]/g, '').length >= 2) ? rm.name : lm.name,
-            nameAr: (rm.nameAr && rm.nameAr.replace(/[0-9.\s]/g, '').length >= 2) ? rm.nameAr : lm.nameAr,
-            nameEn: rm.nameEn || lm.nameEn || '',
+            name: (lm.name && lm.name.replace(/[0-9.\s]/g, '').length >= 2) ? lm.name : rm.name,
+            nameAr: (lm.nameAr && lm.nameAr.replace(/[0-9.\s]/g, '').length >= 2) ? lm.nameAr : rm.nameAr,
+            nameEn: lm.nameEn || rm.nameEn || '',
             active: activeToUse,
-            manufacturer: rm.manufacturer || lm.manufacturer || ''
+            manufacturer: lm.manufacturer || rm.manufacturer || ''
           };
         });
 
@@ -617,10 +617,16 @@ export async function updateMedicineRemote(med: Medicine): Promise<boolean> {
   };
 
   try {
+    const filterCol = med.raw?.item_key
+      ? `item_key=eq.${encodeURIComponent(String(med.raw.item_key))}`
+      : med.raw?.id !== undefined
+      ? `id=eq.${encodeURIComponent(String(med.raw.id))}`
+      : `item_key=eq.${encodeURIComponent(String(med.id))}`;
+
     await apiCall(
       OLD_SUPABASE_URL,
       OLD_SUPABASE_KEY,
-      `/rest/v1/pharmacy_inventory?item_key=eq.${encodeURIComponent(String(med.id))}`,
+      `/rest/v1/pharmacy_inventory?${filterCol}`,
       {
         method: 'PATCH',
         headers: { Prefer: 'return=minimal' },
